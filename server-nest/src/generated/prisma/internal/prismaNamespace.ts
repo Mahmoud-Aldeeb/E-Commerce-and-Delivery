@@ -1472,6 +1472,9 @@ export const ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  nameAr: 'nameAr',
+  descriptionAr: 'descriptionAr',
+  searchAr: 'searchAr',
   price: 'price',
   originalPrice: 'originalPrice',
   image: 'image',
@@ -1540,6 +1543,7 @@ export type DeliveryPartnerScalarFieldEnum = (typeof DeliveryPartnerScalarFieldE
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  nameAr: 'nameAr',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

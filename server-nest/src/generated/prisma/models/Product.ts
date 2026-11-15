@@ -46,6 +46,9 @@ export type ProductMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  nameAr: string | null
+  descriptionAr: string | null
+  searchAr: string | null
   price: number | null
   originalPrice: number | null
   image: string | null
@@ -63,6 +66,9 @@ export type ProductMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  nameAr: string | null
+  descriptionAr: string | null
+  searchAr: string | null
   price: number | null
   originalPrice: number | null
   image: string | null
@@ -80,6 +86,9 @@ export type ProductCountAggregateOutputType = {
   id: number
   name: number
   description: number
+  nameAr: number
+  descriptionAr: number
+  searchAr: number
   price: number
   originalPrice: number
   image: number
@@ -116,6 +125,9 @@ export type ProductMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  nameAr?: true
+  descriptionAr?: true
+  searchAr?: true
   price?: true
   originalPrice?: true
   image?: true
@@ -133,6 +145,9 @@ export type ProductMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  nameAr?: true
+  descriptionAr?: true
+  searchAr?: true
   price?: true
   originalPrice?: true
   image?: true
@@ -150,6 +165,9 @@ export type ProductCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  nameAr?: true
+  descriptionAr?: true
+  searchAr?: true
   price?: true
   originalPrice?: true
   image?: true
@@ -255,6 +273,9 @@ export type ProductGroupByOutputType = {
   id: string
   name: string
   description: string | null
+  nameAr: string | null
+  descriptionAr: string | null
+  searchAr: string
   price: number
   originalPrice: number | null
   image: string
@@ -296,6 +317,9 @@ export type ProductWhereInput = {
   id?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
+  nameAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  descriptionAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  searchAr?: Prisma.StringFilter<"Product"> | string
   price?: Prisma.FloatFilter<"Product"> | number
   originalPrice?: Prisma.FloatNullableFilter<"Product"> | number | null
   image?: Prisma.StringFilter<"Product"> | string
@@ -318,6 +342,9 @@ export type ProductOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  nameAr?: Prisma.SortOrderInput | Prisma.SortOrder
+  descriptionAr?: Prisma.SortOrderInput | Prisma.SortOrder
+  searchAr?: Prisma.SortOrder
   price?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrder
@@ -343,6 +370,9 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
   name?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
+  nameAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  descriptionAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  searchAr?: Prisma.StringFilter<"Product"> | string
   price?: Prisma.FloatFilter<"Product"> | number
   originalPrice?: Prisma.FloatNullableFilter<"Product"> | number | null
   image?: Prisma.StringFilter<"Product"> | string
@@ -365,6 +395,9 @@ export type ProductOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  nameAr?: Prisma.SortOrderInput | Prisma.SortOrder
+  descriptionAr?: Prisma.SortOrderInput | Prisma.SortOrder
+  searchAr?: Prisma.SortOrder
   price?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrder
@@ -391,6 +424,9 @@ export type ProductScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Product"> | string
   name?: Prisma.StringWithAggregatesFilter<"Product"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  nameAr?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  descriptionAr?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  searchAr?: Prisma.StringWithAggregatesFilter<"Product"> | string
   price?: Prisma.FloatWithAggregatesFilter<"Product"> | number
   originalPrice?: Prisma.FloatNullableWithAggregatesFilter<"Product"> | number | null
   image?: Prisma.StringWithAggregatesFilter<"Product"> | string
@@ -409,6 +445,9 @@ export type ProductCreateInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -430,6 +469,9 @@ export type ProductUncheckedCreateInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -451,6 +493,9 @@ export type ProductUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -472,6 +517,9 @@ export type ProductUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -493,6 +541,9 @@ export type ProductCreateManyInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -511,6 +562,9 @@ export type ProductUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -528,6 +582,9 @@ export type ProductUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -554,6 +611,9 @@ export type ProductCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  nameAr?: Prisma.SortOrder
+  descriptionAr?: Prisma.SortOrder
+  searchAr?: Prisma.SortOrder
   price?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrder
   image?: Prisma.SortOrder
@@ -580,6 +640,9 @@ export type ProductMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  nameAr?: Prisma.SortOrder
+  descriptionAr?: Prisma.SortOrder
+  searchAr?: Prisma.SortOrder
   price?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrder
   image?: Prisma.SortOrder
@@ -597,6 +660,9 @@ export type ProductMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  nameAr?: Prisma.SortOrder
+  descriptionAr?: Prisma.SortOrder
+  searchAr?: Prisma.SortOrder
   price?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrder
   image?: Prisma.SortOrder
@@ -746,6 +812,9 @@ export type ProductCreateWithoutCategoryRefInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -766,6 +835,9 @@ export type ProductUncheckedCreateWithoutCategoryRefInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -815,6 +887,9 @@ export type ProductScalarWhereInput = {
   id?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
+  nameAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  descriptionAr?: Prisma.StringNullableFilter<"Product"> | string | null
+  searchAr?: Prisma.StringFilter<"Product"> | string
   price?: Prisma.FloatFilter<"Product"> | number
   originalPrice?: Prisma.FloatNullableFilter<"Product"> | number | null
   image?: Prisma.StringFilter<"Product"> | string
@@ -833,6 +908,9 @@ export type ProductCreateWithoutFavoritesInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -853,6 +931,9 @@ export type ProductUncheckedCreateWithoutFavoritesInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -889,6 +970,9 @@ export type ProductUpdateWithoutFavoritesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -909,6 +993,9 @@ export type ProductUncheckedUpdateWithoutFavoritesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -929,6 +1016,9 @@ export type ProductCreateWithoutReviewsInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -949,6 +1039,9 @@ export type ProductUncheckedCreateWithoutReviewsInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -985,6 +1078,9 @@ export type ProductUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1005,6 +1101,9 @@ export type ProductUncheckedUpdateWithoutReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1025,6 +1124,9 @@ export type ProductCreateWithoutVariantsInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -1045,6 +1147,9 @@ export type ProductUncheckedCreateWithoutVariantsInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -1081,6 +1186,9 @@ export type ProductUpdateWithoutVariantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1101,6 +1209,9 @@ export type ProductUncheckedUpdateWithoutVariantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1121,6 +1232,9 @@ export type ProductCreateManyCategoryRefInput = {
   id?: string
   name: string
   description?: string | null
+  nameAr?: string | null
+  descriptionAr?: string | null
+  searchAr?: string
   price: number
   originalPrice?: number | null
   image: string
@@ -1138,6 +1252,9 @@ export type ProductUpdateWithoutCategoryRefInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1158,6 +1275,9 @@ export type ProductUncheckedUpdateWithoutCategoryRefInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1178,6 +1298,9 @@ export type ProductUncheckedUpdateManyWithoutCategoryRefInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  descriptionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  searchAr?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.FloatFieldUpdateOperationsInput | number
   originalPrice?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   image?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1244,6 +1367,9 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   name?: boolean
   description?: boolean
+  nameAr?: boolean
+  descriptionAr?: boolean
+  searchAr?: boolean
   price?: boolean
   originalPrice?: boolean
   image?: boolean
@@ -1267,6 +1393,9 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   description?: boolean
+  nameAr?: boolean
+  descriptionAr?: boolean
+  searchAr?: boolean
   price?: boolean
   originalPrice?: boolean
   image?: boolean
@@ -1286,6 +1415,9 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   description?: boolean
+  nameAr?: boolean
+  descriptionAr?: boolean
+  searchAr?: boolean
   price?: boolean
   originalPrice?: boolean
   image?: boolean
@@ -1305,6 +1437,9 @@ export type ProductSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
+  nameAr?: boolean
+  descriptionAr?: boolean
+  searchAr?: boolean
   price?: boolean
   originalPrice?: boolean
   image?: boolean
@@ -1319,7 +1454,7 @@ export type ProductSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "originalPrice" | "image" | "category" | "stock" | "rating" | "reviewCount" | "images" | "brand" | "material" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "nameAr" | "descriptionAr" | "searchAr" | "price" | "originalPrice" | "image" | "category" | "stock" | "rating" | "reviewCount" | "images" | "brand" | "material" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categoryRef?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   favorites?: boolean | Prisma.Product$favoritesArgs<ExtArgs>
@@ -1346,6 +1481,9 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     name: string
     description: string | null
+    nameAr: string | null
+    descriptionAr: string | null
+    searchAr: string
     price: number
     originalPrice: number | null
     image: string
@@ -1788,6 +1926,9 @@ export interface ProductFieldRefs {
   readonly id: Prisma.FieldRef<"Product", 'String'>
   readonly name: Prisma.FieldRef<"Product", 'String'>
   readonly description: Prisma.FieldRef<"Product", 'String'>
+  readonly nameAr: Prisma.FieldRef<"Product", 'String'>
+  readonly descriptionAr: Prisma.FieldRef<"Product", 'String'>
+  readonly searchAr: Prisma.FieldRef<"Product", 'String'>
   readonly price: Prisma.FieldRef<"Product", 'Float'>
   readonly originalPrice: Prisma.FieldRef<"Product", 'Float'>
   readonly image: Prisma.FieldRef<"Product", 'String'>

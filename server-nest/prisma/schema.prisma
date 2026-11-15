@@ -59,6 +59,12 @@ model Product {
   id            String   @id @default(uuid())
   name          String
   description   String?  @default("")
+  // The Arabic version of the name and the description, for the Arabic site. Optional: when it is missing the site shows the English text
+  nameAr        String?
+  descriptionAr String?
+  // The Arabic text without its spelling variants (see normalizeArabic): what the Arabic search reads.
+  // The API keeps it up to date every time a product is saved
+  searchAr      String  @default("")
   price         Float
   originalPrice Float?   @default(0)
   image         String
@@ -140,6 +146,8 @@ model DeliveryPartner {
 model Category {
   id        String    @id @default(uuid())
   name      String    @unique // also what every product stores in Product.category
+  // For display only in the Arabic site. `name` stays the key (filters and links use it)
+  nameAr String?
   sortOrder Int       @default(0)
   products  Product[]
   createdAt DateTime  @default(now())
