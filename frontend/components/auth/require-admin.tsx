@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useRouter } from "next/navigation";
 import { ShieldOffIcon } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";

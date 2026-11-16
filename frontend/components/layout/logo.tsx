@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ShoppingBagIcon } from "lucide-react";
 import { siteConfig } from "@/config/site";
 

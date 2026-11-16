@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowRightIcon, BikeIcon, CheckIcon, MapPinIcon } from "lucide-react";
 import { heroSectionData } from "@/config/site";
 

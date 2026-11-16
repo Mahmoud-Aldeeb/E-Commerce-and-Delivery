@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { CATALOG_GRID } from "@/components/product/product-grid";
 import Pagination from "@/components/ui/pagination";
 import { buildHref } from "@/lib/product-filters";

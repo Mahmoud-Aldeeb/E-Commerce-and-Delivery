@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { buildHref, getPageItems } from "@/lib/product-filters";
 import type { ProductFilters } from "@/lib/queries/products";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import {
   ArrowRightIcon,
   MinusIcon,

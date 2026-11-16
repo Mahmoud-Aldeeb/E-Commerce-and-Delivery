@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Faq, InfoPage } from "@/components/info/info-page";
 import { storeInfo, siteConfig } from "@/config/site";
 import { formatPrice } from "@/lib/format";

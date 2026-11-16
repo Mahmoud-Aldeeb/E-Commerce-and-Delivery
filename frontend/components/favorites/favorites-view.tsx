@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useQuery } from "@tanstack/react-query";
 import { HeartIcon, TriangleAlertIcon } from "lucide-react";
 import ProductList from "@/components/product/product-list";

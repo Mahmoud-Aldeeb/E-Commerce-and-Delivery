@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useRouter } from "next/navigation";
 import { buildHref, hasActiveFilters, sameText } from "@/lib/product-filters";
 import type { FilterOptions, ProductFilters } from "@/lib/queries/products";

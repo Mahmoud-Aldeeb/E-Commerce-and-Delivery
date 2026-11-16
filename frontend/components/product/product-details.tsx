@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { MinusIcon, PlusIcon, ShoppingCartIcon, TruckIcon } from "lucide-react";
 import RatingStars from "@/components/ui/rating-stars";
 import { siteConfig } from "@/config/site";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2Icon, LogOutIcon } from "lucide-react";
 import toast from "react-hot-toast";

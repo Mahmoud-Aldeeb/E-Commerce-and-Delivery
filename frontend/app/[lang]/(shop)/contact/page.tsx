@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { MailIcon, MapPinIcon, PhoneIcon, type LucideIcon } from "lucide-react";
 import { InfoPage, InfoSection } from "@/components/info/info-page";
 import { storeInfo } from "@/config/site";

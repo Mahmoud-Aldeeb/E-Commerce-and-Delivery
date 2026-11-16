@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import ReviewForm from "@/components/reviews/review-form";
 import ConfirmDialog from "@/components/ui/confirm-dialog";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlertIcon, Undo2Icon } from "lucide-react";
 import { formatPrice } from "@/lib/format";

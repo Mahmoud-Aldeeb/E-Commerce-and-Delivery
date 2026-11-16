@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { SlidersHorizontalIcon, XIcon } from "lucide-react";
 import BottomSheet from "@/components/ui/bottom-sheet";
 import FilterPanel from "@/components/product/filter-panel";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Suspense } from "react";
 import CatalogResults from "@/components/product/catalog-results";
 import LoadError from "@/components/product/load-error";

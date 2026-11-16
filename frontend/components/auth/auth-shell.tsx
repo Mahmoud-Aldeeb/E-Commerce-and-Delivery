@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { ArrowLeftIcon } from "lucide-react";
 import Logo from "@/components/layout/logo";
 

@@ -241,3 +241,19 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Arabic pages ---- */
+/* The Arabic font first. The Latin letters inside an Arabic text fall back to Inter */
+html[lang="ar"] body {
+  font-family:
+    var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Arabic letters are taller than Latin ones: they need more room between the lines */
+  line-height: 1.7;
+}
+
+/* Space between letters breaks the joined Arabic letters ("tracking-tight" and "tracking-wide"): never in Arabic */
+html[lang="ar"] *,
+html[lang="ar"] *::before,
+html[lang="ar"] *::after {
+  letter-spacing: 0 !important;
+}

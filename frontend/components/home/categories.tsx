@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import SectionHeader from "@/components/ui/section-header";
 import { buildHref } from "@/lib/product-filters";
 import { getCategoryNames } from "@/lib/server/categories";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import Logo from "@/components/layout/logo";
 import { footerData } from "@/config/site";
 

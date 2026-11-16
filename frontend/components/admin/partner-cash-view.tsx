@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon, BanknoteIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import CashStats from "@/components/admin/cash-stats";

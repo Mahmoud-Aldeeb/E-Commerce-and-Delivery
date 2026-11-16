@@ -3,7 +3,7 @@ import { MapPinIcon } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { awaitingPayment, cashToCollect, paymentLabel } from "@/lib/orders";
 import type { Order } from "@/types";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 
 export function DeliveryAddressCard({ address }: { address: Order["shippingAddress"] }) {
   return (

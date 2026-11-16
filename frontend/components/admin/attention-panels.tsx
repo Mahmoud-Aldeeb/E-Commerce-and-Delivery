@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { CheckCircle2Icon } from "lucide-react";
 import { formatStoreDateTime } from "@/lib/cash";
 import { formatPrice } from "@/lib/format";
