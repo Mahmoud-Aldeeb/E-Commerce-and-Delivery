@@ -25,6 +25,30 @@ export class CreateProductDto {
   @IsString()
   description?: string;
 
+  @ApiPropertyOptional({
+    example: 'تيشيرت قطن',
+    description:
+      'The name in Arabic, for the Arabic site. An empty text means none: the site then shows the English name',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200, {
+    message: 'The Arabic name must be 200 characters or fewer',
+  })
+  nameAr?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'قطن ناعم بقصّة عادية',
+    description:
+      'The description in Arabic. An empty text means none: the site then shows the English description',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000, {
+    message: 'The Arabic description must be 5000 characters or fewer',
+  })
+  descriptionAr?: string | null;
+
   @ApiProperty({ example: 25.5, description: 'Current selling price' })
   @IsNumber()
   @Min(0)

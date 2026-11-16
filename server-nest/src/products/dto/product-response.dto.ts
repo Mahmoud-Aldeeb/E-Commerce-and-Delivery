@@ -10,6 +10,12 @@ export class ProductResponseDto {
   @ApiPropertyOptional({ nullable: true, example: 'Locally grown' })
   description: string | null;
 
+  @ApiPropertyOptional({ nullable: true, example: 'لاب توب DELL' })
+  nameAr: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 'مقاس 15 إنش' })
+  descriptionAr: string | null;
+
   @ApiProperty({ example: 25.5 })
   price: number;
 

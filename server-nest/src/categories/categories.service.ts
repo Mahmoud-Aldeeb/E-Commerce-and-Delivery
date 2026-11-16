@@ -8,6 +8,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { cleanText } from '../products/arabic-fields.js';
 
 // "all" means "no filter" in GET /products?category=..., so no category may use that name
 const RESERVED_NAME = 'all';
@@ -67,7 +68,7 @@ export class CategoriesService {
   }
 
   // POST /api/categories
-  async createCategory({ name, sortOrder }: CreateCategoryDto) {
+  async createCategory({ name, nameAr, sortOrder }: CreateCategoryDto) {
     await this.ensureNameFree(name);
 
     // A new category goes to the end of the list unless an order is given
@@ -80,7 +81,12 @@ export class CategoriesService {
     }
 
     const category = await this.prisma.category.create({
-      data: { name, sortOrder: order },
+      data: {
+        name,
+        sortOrder: order,
+        // Sent empty = none. Not sent = none too
+        ...(nameAr !== undefined ? { nameAr: cleanText(nameAr) } : {}),
+      },
       include: WITH_COUNT,
     });
     return { category: this.toResponse(category) };
@@ -95,7 +101,12 @@ export class CategoriesService {
     // A new name reaches the products by itself (the foreign key is ON UPDATE CASCADE)
     const category = await this.prisma.category.update({
       where: { id },
-      data: { name: dto.name, sortOrder: dto.sortOrder },
+      data: {
+        name: dto.name,
+        sortOrder: dto.sortOrder,
+        // Not sent = left as it is. Sent empty = cleared
+        ...(dto.nameAr !== undefined ? { nameAr: cleanText(dto.nameAr) } : {}),
+      },
       include: WITH_COUNT,
     });
     return { category: this.toResponse(category) };

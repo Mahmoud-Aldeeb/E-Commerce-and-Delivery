@@ -152,6 +152,9 @@ export class OrdersService {
         ? { variant: variant.id, variantLabel: variantLabel(variant) }
         : {}),
       name: product.name,
+      // The Arabic name, kept with the order like the English one: the Arabic site shows it.
+      // A product without one adds nothing, and an old order has none
+      ...(product.nameAr ? { nameAr: product.nameAr } : {}),
       image: variant?.image || product.image,
       price: product.price,
       quantity: item.quantity,

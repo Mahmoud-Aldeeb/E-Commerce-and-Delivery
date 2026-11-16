@@ -23,11 +23,18 @@ export const DETAIL_INCLUDE = {
   },
 } satisfies Prisma.ProductInclude;
 
-// What the API gives for a product: the discount, and how many variants it has (never the raw count)
+// What the API gives for a product: the discount, and how many variants it has (never the raw count).
+// `searchAr` is the text the Arabic search reads: it is internal, so it never leaves the API
 export function toPublicProduct<
   T extends { price: number; originalPrice: number | null },
->(product: T & { _count?: { variants: number }; variants?: unknown[] }) {
-  const { _count, ...rest } = product;
+>(
+  product: T & {
+    _count?: { variants: number };
+    variants?: unknown[];
+    searchAr?: string;
+  },
+) {
+  const { _count, searchAr: _searchAr, ...rest } = product;
   return {
     ...withDiscount(rest),
     variantCount: _count?.variants ?? rest.variants?.length ?? 0,

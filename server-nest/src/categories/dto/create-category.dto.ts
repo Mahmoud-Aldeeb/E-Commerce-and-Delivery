@@ -27,6 +27,17 @@ export class CreateCategoryDto {
   name: string;
 
   @ApiPropertyOptional({
+    example: 'المنزل والمطبخ',
+    description:
+      'The name for the Arabic site (for display only: `name` stays the key). An empty text means none',
+  })
+  @Transform(cleanName)
+  @IsOptional()
+  @IsString()
+  @MaxLength(60, { message: 'The Arabic name must be 60 characters or fewer' })
+  nameAr?: string | null;
+
+  @ApiPropertyOptional({
     example: 1,
     description: 'Lower numbers come first. Default: after all the others',
   })

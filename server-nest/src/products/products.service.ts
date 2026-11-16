@@ -8,6 +8,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { GetProductsQueryDto } from './dto/get-products-query.dto.js';
+import { arabicData, nameSearch } from './arabic-fields.js';
 import {
   buildFilterOptions,
   cleanOption,
@@ -202,7 +203,8 @@ export class ProductsService {
     const where: Prisma.ProductWhereInput = {};
 
     if (category && category !== 'all') where.category = category;
-    if (search) where.name = { contains: search, mode: 'insensitive' };
+    // A text with Arabic letters also looks in the Arabic name (see arabic-fields.ts)
+    if (search) Object.assign(where, nameSearch(search));
 
     const price: Prisma.FloatFilter = {};
     if (minPrice) price.gte = minPrice;
@@ -280,6 +282,8 @@ export class ProductsService {
       images: _images,
       brand,
       material,
+      nameAr,
+      descriptionAr,
       ...fields
     } = dto;
 
@@ -291,6 +295,8 @@ export class ProductsService {
           // The cleaned text (an empty one is NULL), or nothing when the field was not sent
           ...(brand !== undefined ? { brand: textOrNull(brand) } : {}),
           ...(material !== undefined ? { material: textOrNull(material) } : {}),
+          // The Arabic texts, and the search text that goes with the Arabic name
+          ...arabicData(nameAr, descriptionAr),
           // The product keeps the total of its variants
           ...(variants.length > 0 ? { stock: sumStock(variants) } : {}),
         },
@@ -362,6 +368,8 @@ export class ProductsService {
       images: _images,
       brand,
       material,
+      nameAr,
+      descriptionAr,
       ...fields
     } = dto;
 
@@ -385,6 +393,8 @@ export class ProductsService {
           // Not sent = left as it is. Sent empty = cleared (NULL)
           ...(brand !== undefined ? { brand: textOrNull(brand) } : {}),
           ...(material !== undefined ? { material: textOrNull(material) } : {}),
+          // The same for the Arabic texts. The search text follows the Arabic name
+          ...arabicData(nameAr, descriptionAr),
           ...(variants && variants.length > 0
             ? { stock: sumStock(variants) }
             : {}),
