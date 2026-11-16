@@ -12,7 +12,7 @@ import { useDeleteCategory, useSaveCategory } from "@/lib/queries/admin";
 import { categoriesOptions } from "@/lib/queries/categories";
 import type { StoreCategory } from "@/types";
 
-type Errors = Partial<Record<"name" | "sortOrder", string>>;
+type Errors = Partial<Record<"name" | "nameAr" | "sortOrder", string>>;
 
 function CategoryDialog({
   category,
@@ -25,6 +25,7 @@ function CategoryDialog({
   const save = useSaveCategory();
 
   const [name, setName] = useState(category?.name ?? "");
+  const [nameAr, setNameAr] = useState(category?.nameAr ?? "");
   const [sortOrder, setSortOrder] = useState(category ? String(category.sortOrder) : "");
   const [errors, setErrors] = useState<Errors>({});
 
@@ -34,6 +35,7 @@ function CategoryDialog({
     // The same cleaning as the API: spaces around are removed, a run of spaces becomes one
     const cleanName = name.trim().replace(/\s+/g, " ");
     const order = sortOrder.trim() === "" ? undefined : Number(sortOrder);
+    const cleanNameAr = nameAr.trim().replace(/\s+/g, " ");
 
     const found: Errors = {};
     if (!cleanName) found.name = "Enter the category name.";
@@ -44,10 +46,15 @@ function CategoryDialog({
       found.sortOrder = "Enter a whole number from 0 to 10000.";
     }
 
+    if (cleanNameAr.length > 60) found.nameAr = "The name must be 60 characters or fewer.";
+
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    save.mutate({ id: category?.id, name: cleanName, sortOrder: order }, { onSuccess: onClose });
+    save.mutate(
+      { id: category?.id, name: cleanName, nameAr: cleanNameAr, sortOrder: order },
+      { onSuccess: onClose },
+    );
   }
 
   // Renaming reaches the products too: say it before the admin does it
@@ -73,6 +80,28 @@ function CategoryDialog({
             autoFocus
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "category-name-error" : undefined}
+          />
+        </Field>
+
+        <Field
+          id="category-name-ar"
+          label="Name (Arabic)"
+          error={errors.nameAr}
+          hint="Optional. For display in the Arabic site only."
+        >
+          <input
+            id="category-name-ar"
+            className={`input ${errors.nameAr ? "input-error" : ""}`}
+            value={nameAr}
+            onChange={(event) => {
+              setNameAr(event.target.value);
+              setErrors((current) => ({ ...current, nameAr: undefined }));
+            }}
+            maxLength={60}
+            dir="rtl"
+            lang="ar"
+            aria-invalid={Boolean(errors.nameAr)}
+            aria-describedby={errors.nameAr ? "category-name-ar-error" : undefined}
           />
         </Field>
 
@@ -176,7 +205,14 @@ export default function CategoriesView() {
                 ) : (
                   categories.map((category) => (
                     <tr key={category.id}>
-                      <td className="px-5 py-3 font-medium">{category.name}</td>
+                      <td className="px-5 py-3 font-medium">
+                        {category.name}
+                        {category.nameAr && (
+                          <span className="ml-2 text-xs font-normal text-ink-muted" dir="rtl" lang="ar">
+                            {category.nameAr}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-5 py-3">{category.productCount}</td>
                       <td className="px-5 py-3">{category.sortOrder}</td>
                       <td className="px-5 py-3">

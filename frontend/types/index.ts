@@ -53,6 +53,8 @@ export interface Product {
   variantCount: number; // 0 = a product without options. Every list gives this number
   variants?: ProductVariant[]; // only the page of ONE product gives the variants themselves
   createdAt: string;
+  nameAr: string | null; // the Arabic name. null = none: the Arabic site shows the English one
+  descriptionAr: string | null;
 }
 
 export interface CartItem {
@@ -71,6 +73,7 @@ export interface OrderItem {
   price: number;
   quantity: number;
   unit: string | null;
+  nameAr?: string; // the Arabic name kept with the order (an old order has none)
 }
 
 export interface DeliveryPartner {
@@ -145,6 +148,7 @@ export interface StoreCategory {
   productCount: number;
   createdAt: string;
   updatedAt: string;
+  nameAr: string | null; // for display in the Arabic site. `name` stays the key
 }
 
 export type ReturnStatus =

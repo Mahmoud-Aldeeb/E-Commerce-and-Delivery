@@ -204,6 +204,8 @@ export function useTogglePartner() {
 export interface ProductFields {
   name: string;
   description: string;
+  nameAr: string; // the Arabic name. "" clears it
+  descriptionAr: string; // the Arabic description. "" clears it
   category: string;
   price: number;
   originalPrice: number; // 0 means "no discount"
@@ -298,6 +300,7 @@ export function useRetryRefund() {
 
 export interface CategoryFields {
   name: string;
+  nameAr?: string; // the Arabic name, for display. "" clears it
   sortOrder?: number;
 }
 

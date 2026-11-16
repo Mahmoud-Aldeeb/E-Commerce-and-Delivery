@@ -33,7 +33,9 @@ type FormField =
   | "originalPrice"
   | "stock"
   | "brand"
-  | "material";
+  | "material"
+  | "nameAr"
+  | "descriptionAr";
 type Errors = Partial<Record<FormField | "images", string>>;
 
 function ProductFormBody({ product }: { product?: Product }) {
@@ -51,6 +53,8 @@ function ProductFormBody({ product }: { product?: Product }) {
   const [form, setForm] = useState({
     name: product?.name ?? "",
     description: product?.description ?? "",
+    nameAr: product?.nameAr ?? "",
+    descriptionAr: product?.descriptionAr ?? "",
     category: product?.category ?? "",
     price: product ? String(product.price) : "",
     originalPrice: product?.originalPrice ? String(product.originalPrice) : "",
@@ -118,6 +122,8 @@ function ProductFormBody({ product }: { product?: Product }) {
     if (!form.category) found.category = "Choose a category.";
     if (form.brand.trim().length > 60) found.brand = "60 characters or fewer.";
     if (form.material.trim().length > 100) found.material = "100 characters or fewer.";
+    if (form.nameAr.trim().length > 200) found.nameAr = "200 characters or fewer.";
+    if (form.descriptionAr.trim().length > 5000) found.descriptionAr = "5000 characters or fewer.";
     if (form.price === "" || !Number.isFinite(price) || price <= 0) {
       found.price = "Enter a price above 0.";
     }
@@ -141,6 +147,8 @@ function ProductFormBody({ product }: { product?: Product }) {
         id: product?.id,
         name: form.name.trim(),
         description: form.description.trim(),
+        nameAr: form.nameAr.trim(),
+        descriptionAr: form.descriptionAr.trim(),
         brand: form.brand.trim(),
         material: form.material.trim(),
         category: form.category,
@@ -246,6 +254,23 @@ function ProductFormBody({ product }: { product?: Product }) {
             <Field id="product-description" label="Description" error={errors.description}>
               <textarea rows={5} {...inputProps("description", "product-description")} />
             </Field>
+
+            {/* The Arabic version, for the Arabic site. Optional: without it the site shows the English text */}
+            <div className="space-y-4 rounded-card border border-line p-4">
+              <div>
+                <p className="text-sm font-semibold">Arabic version</p>
+                <p className="text-xs text-ink-muted">
+                  Optional. The Arabic site shows these. Without them it shows the English name and description.
+                </p>
+              </div>
+              <Field id="product-name-ar" label="Name (Arabic)" error={errors.nameAr}>
+                <input {...inputProps("nameAr", "product-name-ar")} dir="rtl" lang="ar" maxLength={200} />
+              </Field>
+              <Field id="product-description-ar" label="Description (Arabic)" error={errors.descriptionAr}>
+                <textarea rows={4} {...inputProps("descriptionAr", "product-description-ar")} dir="rtl" lang="ar" />
+              </Field>
+            </div>
+
           </div>
 
           <VariantsEditor
