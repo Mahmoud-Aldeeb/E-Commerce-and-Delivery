@@ -257,3 +257,18 @@ html[lang="ar"] *::before,
 html[lang="ar"] *::after {
   letter-spacing: 0 !important;
 }
+
+/* In Arabic the drawers open from the left edge: the "end" of an Arabic page */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+html[dir="rtl"] .animate-slide-in-right {
+  animation-name: slideInLeft;
+}

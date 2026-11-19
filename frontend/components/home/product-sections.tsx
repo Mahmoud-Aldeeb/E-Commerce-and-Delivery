@@ -1,5 +1,5 @@
-
 import SectionHeader from "@/components/ui/section-header";
+import { getI18n } from "@/lib/i18n/server";
 import { getFlashDeals, getPopularProducts } from "@/lib/server/products";
 import ProductList from "../product/product-list";
 
@@ -12,13 +12,15 @@ export async function FlashDealsSection() {
   // No deals at the moment: hide the whole section instead of showing an empty box
   if (deals.length === 0) return null;
 
+  const { t } = await getI18n();
+
   return (
     <section className="py-10">
       <SectionHeader
-        title="Today's deals"
-        subtitle="The biggest price drops right now"
+        title={t("home.deals.title")}
+        subtitle={t("home.deals.subtitle")}
         href="/deals"
-        linkLabel="View all deals"
+        linkLabel={t("home.deals.viewAll")}
       />
       <ProductList products={deals.slice(0, 5)} />
     </section>
@@ -27,15 +29,16 @@ export async function FlashDealsSection() {
 
 export async function PopularProductsSection() {
   const products = await getPopularProducts();
+  const { t } = await getI18n();
 
   return (
     <section className="py-10">
       <SectionHeader
-        title="Popular products"
-        subtitle="Top rated by our customers"
+        title={t("home.popular.title")}
+        subtitle={t("home.popular.subtitle")}
         href="/products"
       />
-      <ProductList products={products} emptyMessage="No products yet. Check back soon." />
+      <ProductList products={products} emptyMessage={t("home.popular.empty")} />
     </section>
   );
 }

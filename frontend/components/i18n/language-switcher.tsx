@@ -30,7 +30,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
       className={`btn btn-ghost btn-sm gap-1.5 ${className}`}
     >
       <GlobeIcon className="size-4" aria-hidden="true" />
-      {t("language.other")}
+      {t("language.targetName")}
     </button>
   );
 }

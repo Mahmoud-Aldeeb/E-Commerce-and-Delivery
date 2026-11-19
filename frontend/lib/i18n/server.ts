@@ -5,6 +5,8 @@ import { getMessages } from "./messages";
 import type { en } from "./messages/en";
 import { createT, type Translate } from "./translate";
 
+type ServerDictionary = (typeof en)["server"];
+
 // The language of the page that is being rendered. It works in ANY server component or loader,
 // with nothing passed down. Not for client components (they use the hooks of i18n-provider)
 export async function getLang(): Promise<Lang> {
@@ -12,12 +14,25 @@ export async function getLang(): Promise<Lang> {
   return isLang(value) ? value : DEFAULT_LANG;
 }
 
-// The texts of server components, in the language of the page
-export async function getT(): Promise<Translate<(typeof en)["server"]>> {
+// Everything a server component needs, read once: the language, its texts and its number formats
+export async function getI18n(): Promise<{
+  lang: Lang;
+  t: Translate<ServerDictionary>;
+  format: Formatter;
+}> {
   const lang = await getLang();
-  return createT<(typeof en)["server"]>(getMessages(lang).server);
+  return {
+    lang,
+    t: createT<ServerDictionary>(getMessages(lang).server, lang),
+    format: createFormatter(lang),
+  };
+}
+
+// The texts of server components, in the language of the page
+export async function getT(): Promise<Translate<ServerDictionary>> {
+  return (await getI18n()).t;
 }
 
 export async function getFormat(): Promise<Formatter> {
-  return createFormatter(await getLang());
+  return (await getI18n()).format;
 }

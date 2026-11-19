@@ -1,6 +1,7 @@
 "use client";
 
 import { TruckIcon, XIcon } from "lucide-react";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import { siteConfig } from "@/config/site";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
 
@@ -15,19 +16,25 @@ const dismissedStore = createLocalStore<boolean>({
 
 export default function AnnouncementBar() {
   const dismissed = useLocalStore(dismissedStore);
+  const t = useT();
+  const format = useFormat();
 
   if (dismissed) return null;
 
   return (
     <div className="relative border-b border-primary-100 bg-primary-50 text-primary-800">
-      <div className="container-page flex items-center justify-center gap-2 py-2 pr-10 text-xs font-medium sm:text-sm">
+      <div className="container-page flex items-center justify-center gap-2 py-2 pe-10 text-xs font-medium sm:text-sm">
         <TruckIcon className="size-4 shrink-0" />
-        <span>Free delivery on orders over ${siteConfig.freeDeliveryThreshold}</span>
+        <span>
+          {t("announcement.freeDelivery", {
+            amount: format.priceCompact(siteConfig.freeDeliveryThreshold),
+          })}
+        </span>
       </div>
       <button
         onClick={() => dismissedStore.set(true)}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 transition-colors hover:bg-primary-100"
-        aria-label="Dismiss announcement"
+        className="absolute end-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 transition-colors hover:bg-primary-100"
+        aria-label={t("announcement.dismiss")}
       >
         <XIcon className="size-3.5" />
       </button>

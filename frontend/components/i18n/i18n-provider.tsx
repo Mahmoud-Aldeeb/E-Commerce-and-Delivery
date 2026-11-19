@@ -19,7 +19,7 @@ interface I18nValue {
 // the admin area does not use these texts
 const fallback: I18nValue = {
   lang: DEFAULT_LANG,
-  t: createT<ClientDictionary>({}),
+  t: createT<ClientDictionary>({}, DEFAULT_LANG),
   format: createFormatter(DEFAULT_LANG),
 };
 
@@ -38,7 +38,7 @@ export default function I18nProvider({
   const value = useMemo<I18nValue>(
     () => ({
       lang,
-      t: createT<ClientDictionary>(messages),
+      t: createT<ClientDictionary>(messages, lang),
       format: createFormatter(lang),
     }),
     [lang, messages],

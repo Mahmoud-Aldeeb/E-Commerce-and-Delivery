@@ -47,3 +47,8 @@ export const ARABIC_PUBLIC = false;
 // Addresses that open in Arabic for a visitor who never chose a language (the couriers).
 // Empty until the delivery portal is translated: then it becomes ["/delivery"]
 export const ARABIC_BY_DEFAULT: string[] = [];
+
+// The language button shows when the Arabic site is public, or in a preview:
+// put NEXT_PUBLIC_ARABIC_PREVIEW=true in frontend/.env.local to try the Arabic site on your machine
+export const SHOW_LANGUAGE_SWITCHER =
+  ARABIC_PUBLIC || process.env.NEXT_PUBLIC_ARABIC_PREVIEW === "true";

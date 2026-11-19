@@ -11,10 +11,12 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
+import { useFormat, useLang, useT } from "@/components/i18n/i18n-provider";
 import { siteConfig } from "@/config/site";
 import { useCart } from "@/context/cart-context";
 import { keyOf, lineImage, maxQuantity, variantLabel } from "@/lib/cart-line";
-import { formatPrice } from "@/lib/format";
+import { optionLabel, productName } from "@/lib/i18n/content";
+import { renderRich } from "@/lib/i18n/rich";
 import { calculateTotals } from "@/lib/pricing";
 
 export default function CartSidebar() {
@@ -31,6 +33,9 @@ export default function CartSidebar() {
     updateQuantity,
     removeFromCart,
   } = useCart();
+  const lang = useLang();
+  const t = useT();
+  const format = useFormat();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // While the drawer is open: Escape closes it, the page behind does not scroll,
@@ -73,23 +78,21 @@ export default function CartSidebar() {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Shopping cart"
-        className="animate-slide-in-right fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-surface shadow-pop"
+        aria-label={t("cart.label")}
+        className="animate-slide-in-right fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col bg-surface shadow-pop"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line p-5">
           <div className="flex items-center gap-2">
             <ShoppingBagIcon className="size-5" />
-            <h2 className="text-lg font-semibold">Your cart</h2>
-            <span className="badge badge-neutral">
-              {items.length} {items.length === 1 ? "item" : "items"}
-            </span>
+            <h2 className="text-lg font-semibold">{t("cart.title")}</h2>
+            <span className="badge badge-neutral">{t.plural("cart.items", items.length)}</span>
           </div>
           <button
             ref={closeButtonRef}
             onClick={close}
             className="btn btn-ghost p-2"
-            aria-label="Close cart"
+            aria-label={t("cart.closeLabel")}
           >
             <XIcon className="size-5" />
           </button>
@@ -100,13 +103,11 @@ export default function CartSidebar() {
           <div className="border-b border-line bg-canvas px-5 py-3">
             <p className="text-xs text-ink-soft">
               {hasFreeDelivery ? (
-                <span className="font-medium text-primary-800">
-                  You got free delivery!
-                </span>
+                <span className="font-medium text-primary-800">{t("cart.freeDeliveryGot")}</span>
               ) : (
-                <>
-                  Add <strong>{formatPrice(remainingForFree)}</strong> more for free delivery
-                </>
+                renderRich(t("cart.addMoreForFree", { amount: format.price(remainingForFree) }), {
+                  b: (chunk) => <strong>{chunk}</strong>,
+                })
               )}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
@@ -132,10 +133,13 @@ export default function CartSidebar() {
                 }}
                 onChange={() => setAllSelected(!allSelected)}
               />
-              Select all
+              {t("cart.selectAll")}
             </label>
             <span className="text-xs text-ink-muted">
-              {selectedItems.length} of {items.length} selected
+              {t("cart.selectedOf", {
+                selected: format.number(selectedItems.length),
+                total: format.number(items.length),
+              })}
             </span>
           </div>
         )}
@@ -145,19 +149,20 @@ export default function CartSidebar() {
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <ShoppingBagIcon className="mb-4 size-14 text-line-strong" />
-              <h3 className="text-lg font-semibold">Your cart is empty</h3>
-              <p className="mt-1 text-sm text-ink-soft">Add something you like.</p>
+              <h3 className="text-lg font-semibold">{t("cart.emptyTitle")}</h3>
+              <p className="mt-1 text-sm text-ink-soft">{t("cart.emptyText")}</p>
               <Link href="/products" onClick={close} className="btn btn-primary mt-5">
-                Continue shopping
+                {t("cart.continueShopping")}
               </Link>
             </div>
           ) : (
             items.map((item) => {
               // The same shirt in M and in L are two lines: everything below works by this key
               const key = keyOf(item);
-              const option = item.variant ? variantLabel(item.variant) : "";
+              const name = productName(lang, item.product);
+              const option = item.variant ? optionLabel(variantLabel(item.variant), lang) : "";
               // The name the customer knows the line by: "Shirt (M / Black)"
-              const label = option ? `${item.product.name} (${option})` : item.product.name;
+              const label = option ? `${name} (${option})` : name;
               // The stock of the option, or of the product when it has no options
               const atLimit = item.quantity >= maxQuantity(item.product, item.variant);
               const selected = isSelected(key);
@@ -173,11 +178,11 @@ export default function CartSidebar() {
                     className="size-4 shrink-0 accent-primary-700"
                     checked={selected}
                     onChange={() => toggleSelected(key)}
-                    aria-label={`Include ${label} in this order`}
+                    aria-label={t("cart.includeInOrder", { name: label })}
                   />
                   <Image
                     src={lineImage(item)}
-                    alt={item.product.name}
+                    alt={name}
                     width={64}
                     height={64}
                     className={`size-16 shrink-0 rounded-control bg-canvas object-cover ${selected ? "" : "opacity-60"
@@ -189,11 +194,11 @@ export default function CartSidebar() {
                       onClick={close}
                       className="line-clamp-2 text-sm font-medium hover:text-primary-700"
                     >
-                      {item.product.name}
+                      {name}
                     </Link>
                     {option && <p className="mt-0.5 text-xs text-ink-soft">{option}</p>}
                     <p className="mt-0.5 text-sm text-ink-soft">
-                      {formatPrice(item.product.price)}
+                      <bdi>{format.price(item.product.price)}</bdi>
                     </p>
 
                     <div className="mt-2 flex items-center justify-between">
@@ -201,19 +206,19 @@ export default function CartSidebar() {
                         <button
                           onClick={() => updateQuantity(key, item.quantity - 1)}
                           className="btn btn-secondary size-7 p-0"
-                          aria-label={`Decrease quantity of ${label}`}
+                          aria-label={t("cart.decrease", { name: label })}
                         >
                           <MinusIcon className="size-3" />
                         </button>
                         <span className="w-8 text-center text-sm font-semibold">
-                          {item.quantity}
+                          {format.number(item.quantity)}
                         </span>
                         <button
                           onClick={() => updateQuantity(key, item.quantity + 1)}
                           disabled={atLimit}
                           className="btn btn-secondary size-7 p-0"
-                          aria-label={`Increase quantity of ${label}`}
-                          title={atLimit ? "No more stock available" : undefined}
+                          aria-label={t("cart.increase", { name: label })}
+                          title={atLimit ? t("cart.noMoreStock") : undefined}
                         >
                           <PlusIcon className="size-3" />
                         </button>
@@ -221,12 +226,12 @@ export default function CartSidebar() {
 
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold">
-                          {formatPrice(item.product.price * item.quantity)}
+                          <bdi>{format.price(item.product.price * item.quantity)}</bdi>
                         </span>
                         <button
                           onClick={() => removeFromCart(key)}
                           className="rounded p-1 text-ink-muted transition-colors hover:text-danger"
-                          aria-label={`Remove ${label}`}
+                          aria-label={t("cart.remove", { name: label })}
                         >
                           <Trash2Icon className="size-4" />
                         </button>
@@ -243,47 +248,47 @@ export default function CartSidebar() {
         {items.length > 0 && (
           <div className="space-y-2 border-t border-line p-5">
             {noneSelected ? (
-              <p className="py-2 text-center text-sm text-ink-soft">
-                Tick the items you want to buy.
-              </p>
+              <p className="py-2 text-center text-sm text-ink-soft">{t("cart.tickItems")}</p>
             ) : (
               <>
                 <div className="flex justify-between text-sm">
-                  <span className="text-ink-soft">
-                    Subtotal ({selectedCount} {selectedCount === 1 ? "item" : "items"})
+                  <span className="text-ink-soft">{t.plural("cart.subtotal", selectedCount)}</span>
+                  <span className="font-medium">
+                    <bdi>{format.price(totals.subtotal)}</bdi>
                   </span>
-                  <span className="font-medium">{formatPrice(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-ink-soft">Delivery</span>
+                  <span className="text-ink-soft">{t("cart.delivery")}</span>
                   <span className="font-medium">
                     {hasFreeDelivery ? (
-                      <span className="text-success">Free</span>
+                      <span className="text-success">{t("cart.free")}</span>
                     ) : (
-                      formatPrice(totals.deliveryFee)
+                      <bdi>{format.price(totals.deliveryFee)}</bdi>
                     )}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-ink-soft">Estimated tax</span>
-                  <span className="font-medium">{formatPrice(totals.tax)}</span>
+                  <span className="text-ink-soft">{t("cart.estimatedTax")}</span>
+                  <span className="font-medium">
+                    <bdi>{format.price(totals.tax)}</bdi>
+                  </span>
                 </div>
                 <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
-                  <span>Total</span>
-                  <span>{formatPrice(totals.total)}</span>
+                  <span>{t("cart.total")}</span>
+                  <span>
+                    <bdi>{format.price(totals.total)}</bdi>
+                  </span>
                 </div>
               </>
             )}
 
             {leftOut > 0 && !noneSelected && (
-              <p className="text-xs text-ink-muted">
-                {leftOut} {leftOut === 1 ? "item stays" : "items stay"} in your cart for later.
-              </p>
+              <p className="text-xs text-ink-muted">{t.plural("cart.itemsStay", leftOut)}</p>
             )}
 
             {noneSelected ? (
               <button disabled className="btn btn-primary btn-lg mt-2 w-full">
-                Select items to check out
+                {t("cart.selectToCheckout")}
               </button>
             ) : (
               <Link
@@ -291,8 +296,10 @@ export default function CartSidebar() {
                 onClick={close}
                 className="btn btn-primary btn-lg mt-2 w-full"
               >
-                {allSelected ? "Proceed to checkout" : `Checkout selected (${selectedCount})`}
-                <ArrowRightIcon className="size-4" />
+                {allSelected
+                  ? t("cart.proceedToCheckout")
+                  : t("cart.checkoutSelected", { count: format.number(selectedCount) })}
+                <ArrowRightIcon className="size-4 rtl:-scale-x-100" />
               </Link>
             )}
           </div>

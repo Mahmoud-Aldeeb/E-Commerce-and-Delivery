@@ -1,8 +1,22 @@
-// Compares two dictionaries: the same keys, no empty text, the same {params} in every text.
+// Compares two dictionaries: the same keys, no empty text, the same {params} and <tags> in every text.
 // It gives the list of problems (empty = fine)
-function leaves(node: unknown, prefix = "", into = new Map<string, string>()) {
+// A text is one string, or plural forms (an object with `other`): its forms are kept together
+type Entry = { forms: string[]; plural: boolean };
+
+const FORMS = ["zero", "one", "two", "few", "many", "other"];
+
+// The same rule as the type IsPlural: `other` and nothing but plural forms
+const isPlural = (node: unknown): node is Record<string, string> =>
+  typeof node === "object" &&
+  node !== null &&
+  typeof (node as { other?: unknown }).other === "string" &&
+  Object.keys(node).every((key) => FORMS.includes(key));
+
+function leaves(node: unknown, prefix = "", into = new Map<string, Entry>()) {
   if (typeof node === "string") {
-    into.set(prefix, node);
+    into.set(prefix, { forms: [node], plural: false });
+  } else if (isPlural(node)) {
+    into.set(prefix, { forms: Object.values(node), plural: true });
   } else if (node && typeof node === "object") {
     for (const [key, value] of Object.entries(node)) {
       leaves(value, prefix ? `${prefix}.${key}` : key, into);
@@ -11,11 +25,19 @@ function leaves(node: unknown, prefix = "", into = new Map<string, string>()) {
   return into;
 }
 
-const paramsOf = (text: string) =>
-  [...text.matchAll(/\{(\w+)\}/g)]
-    .map((match) => match[1])
+const names = (texts: string[], pattern: RegExp) =>
+  [
+    ...new Set(
+      texts.flatMap((text) =>
+        [...text.matchAll(pattern)].map((match) => match[1]),
+      ),
+    ),
+  ]
     .sort()
     .join(", ");
+
+const paramsOf = (texts: string[]) => names(texts, /\{(\w+)\}/g);
+const tagsOf = (texts: string[]) => names(texts, /<(\w+)>/g);
 
 export function compareDictionaries(
   base: unknown,
@@ -26,15 +48,22 @@ export function compareDictionaries(
   const to = leaves(other);
   const problems: string[] = [];
 
-  for (const [key, text] of from) {
+  for (const [key, entry] of from) {
     const translated = to.get(key);
-    if (translated === undefined) problems.push(`${name} is missing "${key}"`);
-    else if (translated.trim() === "")
-      problems.push(`${name} has an empty text for "${key}"`);
-    else if (paramsOf(text) !== paramsOf(translated)) {
+    if (translated === undefined) {
+      problems.push(`${name} is missing "${key}"`);
+    } else if (translated.plural !== entry.plural) {
       problems.push(
-        `"${key}" has {${paramsOf(translated)}} in ${name} but {${paramsOf(text)}} in English`,
+        `"${key}" is ${entry.plural ? "plural" : "plain"} in English but not in ${name}`,
       );
+    } else if (translated.forms.some((text) => text.trim() === "")) {
+      problems.push(`${name} has an empty text for "${key}"`);
+    } else if (paramsOf(translated.forms) !== paramsOf(entry.forms)) {
+      problems.push(
+        `"${key}" has {${paramsOf(translated.forms)}} in ${name} but {${paramsOf(entry.forms)}} in English`,
+      );
+    } else if (tagsOf(translated.forms) !== tagsOf(entry.forms)) {
+      problems.push(`"${key}" has other <tags> in ${name} than in English`);
     }
   }
   for (const key of to.keys()) {
