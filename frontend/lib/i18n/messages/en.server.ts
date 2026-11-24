@@ -90,4 +90,40 @@ export const enServer = {
     next: "Next page",
     page: "Page {page}",
   },
+  products: {
+    title: "Products",
+    description:
+      "Shop electronics, fashion, home essentials and more with fast delivery.",
+    loadError: "We couldn't load the products.",
+    clearFilters: "Clear filters",
+  },
+  catalog: {
+    noMatch: "No products match your filters.",
+    count: { one: "{count} product", other: "{count} products" },
+    pastLast: "There is nothing on this page.",
+    firstPage: "Go to the first page",
+  },
+  deals: {
+    title: "Flash deals",
+    description: "Limited-time price drops on our best products.",
+    text: "Limited-time price drops. When they are gone, they are gone.",
+    empty: "No deals right now. Check back soon!",
+  },
+  search: {
+    title: "Search",
+    breadcrumb: "Search results",
+    resultsFor: "Results for “{term}”",
+    noResults: "We couldn't find anything for “{term}”. Try a different word.",
+    askTitle: "What are you looking for?",
+    askText: "Type a product name in the search box.",
+    loadError: "We couldn't load the results.",
+  },
+  related: {
+    title: "You may also like",
+    subtitle: "More from {category}",
+  },
+  productPage: {
+    notFound: "Product not found",
+    buyOnline: "Buy {name} online.",
+  },
 } as const;

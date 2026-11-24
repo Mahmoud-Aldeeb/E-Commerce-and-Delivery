@@ -15,10 +15,7 @@ export function createFormatter(
   digits: ArabicDigits = ARABIC_DIGITS,
 ) {
   const locale = localeOf(lang, digits);
-  const compactDecimals = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
+
   const oneDecimal = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -60,8 +57,6 @@ export function createFormatter(
       `${integer.format(value)}${percentSign}`,
     date: (iso: string): string => date.format(new Date(iso)),
     dateTime: (iso: string): string => dateTime.format(new Date(iso)),
-    /** Kept for a future need: a number with up to 2 decimals and no useless zeros */
-    compactNumber: (value: number): string => compactDecimals.format(value),
   };
 }
 

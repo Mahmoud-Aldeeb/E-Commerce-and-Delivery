@@ -66,3 +66,19 @@ export function optionLabel(label: string, lang: Lang): string {
     .map((part) => optionName(part, lang))
     .join(" / ");
 }
+
+// A category as the pages get it: the key (the English name that filters and links use) and the Arabic name
+export type CategoryEntry = { name: string; nameAr: string | null };
+
+// The shown name of a category, from its key: the Arabic one when it was written, else the key itself.
+// A key that is not in the list (the list failed to load) stays as it is
+export function categoryName(
+  lang: Lang,
+  key: string,
+  categories: readonly CategoryEntry[],
+): string {
+  const found = categories.find(
+    (category) => category.name.toLowerCase() === key.toLowerCase(),
+  );
+  return localized(lang, found?.name ?? key, found?.nameAr);
+}

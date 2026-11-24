@@ -7,23 +7,25 @@ import ProductsPageSkeleton from "@/components/product/products-page-skeleton";
 import ProductsShell from "@/components/product/products-shell";
 import ResultsSkeleton from "@/components/product/results-skeleton";
 import Breadcrumbs from "@/components/ui/breadcrumbs";
+import { categoryName } from "@/lib/i18n/content";
+import { getI18n } from "@/lib/i18n/server";
 import { filtersKey, parseCatalogFilters } from "@/lib/product-filters";
 import type { ProductFilters } from "@/lib/queries/products";
+import { getCategoryList } from "@/lib/server/categories";
 import { getCatalog, getFilterOptions } from "@/lib/server/products";
-import { getCategoryNames } from "@/lib/server/categories";
 import { safely } from "@/lib/server/safely";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export const metadata: Metadata = {
-  title: "Products",
-  description: "Shop electronics, fashion, home essentials and more with fast delivery.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("products.title"), description: t("products.description") };
+}
 
 async function ProductsResults({ filters }: { filters: ProductFilters }) {
-  const data = await safely(() => getCatalog(filters));
+  const [{ t }, data] = await Promise.all([getI18n(), safely(() => getCatalog(filters))]);
 
-  if (!data) return <LoadError message="We couldn't load the products." />;
+  if (!data) return <LoadError message={t("products.loadError")} />;
 
   return (
     <CatalogResults
@@ -32,7 +34,7 @@ async function ProductsResults({ filters }: { filters: ProductFilters }) {
       basePath="/products"
       emptyAction={
         <Link href="/products" className="btn btn-secondary btn-sm">
-          Clear filters
+          {t("products.clearFilters")}
         </Link>
       }
     />
@@ -42,12 +44,13 @@ async function ProductsResults({ filters }: { filters: ProductFilters }) {
 // Reading the URL is request-time data, so everything that depends on it lives under Suspense
 async function ProductsContent({ searchParams }: { searchParams: SearchParams }) {
   const filters = parseCatalogFilters(await searchParams);
-  // The category names and the sizes/colours of the open category do not depend on each other
-  const [categoryNames, optionsResult] = await Promise.all([
-    safely(getCategoryNames),
+  // The categories and the sizes/colours of the open category do not depend on each other
+  const [{ lang, t }, categoryList, optionsResult] = await Promise.all([
+    getI18n(),
+    safely(getCategoryList),
     safely(() => getFilterOptions(filters.category)),
   ]);
-  const categories = categoryNames ?? [];
+  const categories = categoryList ?? [];
   // No options (or a failure): the panel simply has no size and colour sections
   const options = optionsResult ?? { sizes: [], colors: [] };
 
@@ -56,8 +59,11 @@ async function ProductsContent({ searchParams }: { searchParams: SearchParams })
       <Breadcrumbs
         items={
           filters.category
-            ? [{ label: "Products", href: "/products" }, { label: filters.category }]
-            : [{ label: "Products" }]
+            ? [
+              { label: t("products.title"), href: "/products" },
+              { label: categoryName(lang, filters.category, categories) },
+            ]
+            : [{ label: t("products.title") }]
         }
       />
 
@@ -70,6 +76,7 @@ async function ProductsContent({ searchParams }: { searchParams: SearchParams })
     </>
   );
 }
+
 export default function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="container-page py-6">

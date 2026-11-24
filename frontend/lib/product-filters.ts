@@ -1,13 +1,13 @@
-import { formatPrice } from "@/lib/format";
 import type { ProductFilters, SortOption } from "@/lib/queries/products";
 
-export const SORT_OPTIONS: { value: SortOption | ""; label: string }[] = [
-  { value: "", label: "Newest" },
-  { value: "rating", label: "Top rated" },
-  { value: "price-low", label: "Price: low to high" },
-  { value: "price-high", label: "Price: high to low" },
-  { value: "name", label: "Name: A to Z" },
-];
+// `labelKey` is a key of the client dictionary: the sort menu is a client component
+export const SORT_OPTIONS = [
+  { value: "", labelKey: "sort.newest" },
+  { value: "rating", labelKey: "sort.rating" },
+  { value: "price-low", labelKey: "sort.priceLow" },
+  { value: "price-high", labelKey: "sort.priceHigh" },
+  { value: "name", labelKey: "sort.name" },
+] as const satisfies readonly { value: SortOption | ""; labelKey: string }[];
 
 const SORT_VALUES: string[] = SORT_OPTIONS.map((option) => option.value);
 
@@ -84,15 +84,6 @@ export const hasActiveFilters = (filters: ProductFilters): boolean =>
     filters.maxPrice !== undefined ||
     filters.inStock,
   );
-
-export function priceRangeLabel(min?: number, max?: number): string | null {
-  if (min !== undefined && max !== undefined) {
-    return `${formatPrice(min)} - ${formatPrice(max)}`;
-  }
-  if (min !== undefined) return `Over ${formatPrice(min)}`;
-  if (max !== undefined) return `Under ${formatPrice(max)}`;
-  return null;
-}
 
 // 1 ... 4 5 6 ... 20: always the first, the last and the neighbours of the current page
 export function getPageItems(

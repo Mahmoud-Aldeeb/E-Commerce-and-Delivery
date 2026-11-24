@@ -1,12 +1,14 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useT } from "@/components/i18n/i18n-provider";
 import { SORT_OPTIONS } from "@/lib/product-filters";
 
 export default function SortSelect() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useT();
 
   const raw = searchParams.get("sort") ?? "";
   const current = SORT_OPTIONS.some((option) => option.value === raw) ? raw : "";
@@ -19,13 +21,14 @@ export default function SortSelect() {
     params.delete("page"); // a new order starts again from the first page
 
     const query = params.toString();
+    // The pathname is the one of the address bar, so it already has the "/ar" prefix when it is Arabic
     router.push(query ? `${pathname}?${query}` : pathname);
   }
 
   return (
     <div className="flex items-center gap-2">
       <label htmlFor="sort" className="hidden text-sm text-ink-muted sm:block">
-        Sort by
+        {t("sort.label")}
       </label>
       <select
         id="sort"
@@ -35,7 +38,7 @@ export default function SortSelect() {
       >
         {SORT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.labelKey)}
           </option>
         ))}
       </select>

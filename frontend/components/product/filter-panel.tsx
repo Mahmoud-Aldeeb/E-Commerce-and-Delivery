@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Link from "@/components/i18n/link";
-import { useRouter } from "next/navigation";
+import { useLang, useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
+import { localized, optionName, type CategoryEntry } from "@/lib/i18n/content";
 import { buildHref, hasActiveFilters, sameText } from "@/lib/product-filters";
 import type { FilterOptions, ProductFilters } from "@/lib/queries/products";
 
 interface FilterPanelProps {
   filters: ProductFilters;
-  /** The names of the categories to choose from */
-  categories: string[];
+  /** The categories to choose from: the key (English name) and the Arabic name for the Arabic site */
+  categories: CategoryEntry[];
   /** The sizes and colours that the products of the open category have in stock */
   options: FilterOptions;
   /** Called after any change (the mobile sheet uses it to close itself) */
@@ -30,7 +32,10 @@ const toPrice = (value: string): number | undefined => {
 };
 
 export default function FilterPanel({ filters, categories, options, onNavigate }: FilterPanelProps) {
-  const router = useRouter();
+  // The localized router adds "/ar" to the address of a filter in the Arabic site
+  const router = useLocalizedRouter();
+  const lang = useLang();
+  const t = useT();
   const [minPrice, setMinPrice] = useState(filters.minPrice?.toString() ?? "");
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice?.toString() ?? "");
 
@@ -62,16 +67,19 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
       ? [...options.colors, { name: filters.color }]
       : options.colors;
 
-  // value "" = no category filter
+  // value "" = no category filter. The value is the key of the link, the label is what is shown
   const items = [
-    { value: "", label: "All categories" },
-    ...categories.map((name) => ({ value: name, label: name })),
+    { value: "", label: t("filters.allCategories") },
+    ...categories.map((category) => ({
+      value: category.name,
+      label: localized(lang, category.name, category.nameAr),
+    })),
   ];
 
   return (
     <div className="space-y-6">
       <section>
-        <h3 className="mb-3 text-sm font-semibold">Category</h3>
+        <h3 className="mb-3 text-sm font-semibold">{t("filters.category")}</h3>
         <ul className="space-y-1">
           {items.map((item) => {
             const active = (filters.category ?? "") === item.value;
@@ -97,7 +105,7 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
 
       {sizes.length > 0 && (
         <section>
-          <h3 className="mb-3 text-sm font-semibold">Size</h3>
+          <h3 className="mb-3 text-sm font-semibold">{t("filters.size")}</h3>
           <ul className="flex flex-wrap gap-2">
             {sizes.map((value) => {
               const active = sameText(filters.size, value);
@@ -109,7 +117,7 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
                     aria-current={active ? "true" : undefined}
                     className={`${pill} ${pillState(active)}`}
                   >
-                    {value}
+                    {optionName(value, lang)}
                   </Link>
                 </li>
               );
@@ -120,19 +128,20 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
 
       {colors.length > 0 && (
         <section>
-          <h3 className="mb-3 text-sm font-semibold">Colour</h3>
+          <h3 className="mb-3 text-sm font-semibold">{t("filters.colour")}</h3>
           <ul className="flex flex-wrap gap-2">
             {colors.map((color) => {
               const active = sameText(filters.color, color.name);
               return (
                 <li key={color.name}>
                   <Link
+                    // The link keeps the colour as it was typed by the admin: only the shown name is Arabic
                     href={hrefWith({ color: active ? undefined : color.name })}
                     onClick={onNavigate}
                     aria-current={active ? "true" : undefined}
                     className={`${pill} ${pillState(active)}`}
                   >
-                    {color.name}
+                    {optionName(color.name, lang)}
                   </Link>
                 </li>
               );
@@ -142,33 +151,33 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
       )}
 
       <section>
-        <h3 className="mb-3 text-sm font-semibold">Price</h3>
+        <h3 className="mb-3 text-sm font-semibold">{t("filters.price")}</h3>
         <form onSubmit={applyPrice} className="space-y-2">
           <div className="flex items-center gap-2">
             <input
               type="number"
               inputMode="decimal"
               min={0}
-              placeholder="Min"
+              placeholder={t("filters.min")}
               value={minPrice}
               onChange={(event) => setMinPrice(event.target.value)}
               className="input"
-              aria-label="Minimum price"
+              aria-label={t("filters.minLabel")}
             />
             <span className="text-ink-muted">-</span>
             <input
               type="number"
               inputMode="decimal"
               min={0}
-              placeholder="Max"
+              placeholder={t("filters.max")}
               value={maxPrice}
               onChange={(event) => setMaxPrice(event.target.value)}
               className="input"
-              aria-label="Maximum price"
+              aria-label={t("filters.maxLabel")}
             />
           </div>
           <button type="submit" className="btn btn-secondary btn-sm w-full">
-            Apply
+            {t("filters.apply")}
           </button>
         </form>
       </section>
@@ -181,13 +190,13 @@ export default function FilterPanel({ filters, categories, options, onNavigate }
             onChange={() => go(hrefWith({ inStock: filters.inStock ? undefined : true }))}
             className="size-4 accent-primary-700"
           />
-          In stock only
+          {t("filters.inStockOnly")}
         </label>
       </section>
 
       {hasActiveFilters(filters) && (
         <Link href={BASE_PATH} onClick={onNavigate} className="btn btn-ghost w-full text-danger hover:text-danger">
-          Clear all filters
+          {t("filters.clearAll")}
         </Link>
       )}
     </div>
