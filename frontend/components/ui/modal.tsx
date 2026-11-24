@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef } from "react";
 import { XIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
+
 
 interface ModalProps {
   title: string;
@@ -19,6 +21,7 @@ export default function Modal({
   maxWidth = "max-w-lg",
 }: ModalProps) {
   const titleId = useId();
+  const t = useT();
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Always call the latest onClose without re-running the effect below on every render
@@ -69,7 +72,7 @@ export default function Modal({
           <h2 id={titleId} className="text-lg font-semibold">
             {title}
           </h2>
-          <button onClick={onClose} className="btn btn-ghost p-2" aria-label="Close">
+          <button onClick={onClose} className="btn btn-ghost p-2" aria-label={t("common.close")}>
             <XIcon className="size-5" />
           </button>
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "@/components/i18n/link";
+import NextLink from "next/link";
 import {
   ChevronDownIcon,
   HeartIcon,
@@ -142,11 +143,22 @@ function AccountMenu() {
           <Link href="/addresses" role="menuitem" className={menuItem} onClick={() => setOpen(false)}>
             <MapPinIcon className="size-4" /> {t("nav.addresses")}
           </Link>
-          {user.isAdmin && (
+          {/* {user.isAdmin && (
             // The admin area is English only and has no language in its address
             <Link href="/admin" role="menuitem" className={menuItem} onClick={() => setOpen(false)}>
               <ShieldIcon className="size-4" /> {t("nav.adminDashboard")}
             </Link>
+          )} */}
+
+          {user.isAdmin && (
+            <NextLink
+              href="/admin"
+              role="menuitem"
+              className={menuItem}
+              onClick={() => setOpen(false)}
+            >
+              <ShieldIcon className="size-4" /> {t("nav.adminDashboard")}
+            </NextLink>
           )}
           <div className="border-t border-line pt-1">
             <button

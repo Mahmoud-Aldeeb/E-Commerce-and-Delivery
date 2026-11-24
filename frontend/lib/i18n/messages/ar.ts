@@ -102,6 +102,17 @@ export const ar: Messages = {
       addToCartAria: "أضف {name} إلى السلة",
       maxInCart: "الحد الأقصى في السلة",
     },
+    common: {
+      close: "إغلاق",
+      closeTitle: "إغلاق {title}",
+      homeOf: "{name}: الصفحة الرئيسية",
+    },
+    pager: {
+      label: "التنقل بين الصفحات",
+      pageOf: "الصفحة {page} من {pages}",
+      previous: "السابق",
+      next: "التالي",
+    },
   },
   server: {
     notFound: {
@@ -111,7 +122,7 @@ export const ar: Messages = {
     },
     store: {
       address: "طنطا، مصر",
-      replyHours: "من ٨:٠٠ صباحًا إلى ٨:٠٠ مساءً (بتوقيت مصر)",
+      replyHours: "من 8:00 صباحًا إلى 8:00 مساءً (بتوقيت مصر)",
     },
     home: {
       hero: {
@@ -122,7 +133,7 @@ export const ar: Messages = {
         primaryCta: "تسوّق الآن",
         secondaryCta: "شاهد عروض اليوم",
         previewTitle: "طلبك في الطريق إليك",
-        previewArriving: "سيصلك خلال حوالي ١٢ دقيقة",
+        previewArriving: "سيصلك خلال حوالي 12 دقيقة",
         previewFollow: "تابع المندوب مباشرة على الخريطة",
         stepPlaced: "تم الطلب",
         stepPacked: "تم التجهيز",
@@ -163,12 +174,20 @@ export const ar: Messages = {
     product: {
       noneFound: "لم يتم العثور على منتجات.",
     },
+    common: { viewAll: "عرض الكل" },
+    breadcrumb: { label: "مسار التنقل", home: "الرئيسية" },
+    pagination: {
+      label: "التنقل بين الصفحات",
+      previous: "الصفحة السابقة",
+      next: "الصفحة التالية",
+      page: "الصفحة {page}",
+    },
     footer: {
       brandDescription:
         "منتجات عالية الجودة من بائعين موثوقين، تصلك بسرعة ويمكنك تتبعها مباشرة من الدفع حتى باب بيتك.",
       contactTitle: "اتصل بنا",
       replies: "نرد {hours}",
-      copyright: "© ٢٠٢٦ {name}. مشروع ضمن أعمال محمود الديب.",
+      copyright: "© 2026 {name}. مشروع ضمن أعمال محمود الديب.",
       section: { shop: "تسوّق", account: "الحساب", help: "المساعدة" },
       link: {
         allProducts: "كل المنتجات",

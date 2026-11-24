@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { XIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface BottomSheetProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface BottomSheetProps {
 
 export default function BottomSheet({ open, onClose, title, children }: BottomSheetProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const t = useT();
 
   // While open: Escape closes it, the page behind does not scroll, focus moves inside
   useEffect(() => {
@@ -45,8 +47,9 @@ export default function BottomSheet({ open, onClose, title, children }: BottomSh
       >
         <div className="flex items-center justify-between border-b border-line p-4">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button ref={closeButtonRef} onClick={onClose} className="btn btn-ghost p-2" aria-label={`Close ${title}`}>
+          <button ref={closeButtonRef} onClick={onClose} className="btn btn-ghost p-2" aria-label={t("common.closeTitle", { title })}>
             <XIcon className="size-5" />
+
           </button>
         </div>
         <div className="overflow-y-auto p-4">{children}</div>

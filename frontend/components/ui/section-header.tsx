@@ -1,19 +1,23 @@
 import Link from "@/components/i18n/link";
 import { ArrowRightIcon } from "lucide-react";
+import { getI18n } from "@/lib/i18n/server";
 
 interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   href?: string;
+  /** Defaults to "View all" in the language of the page */
   linkLabel?: string;
 }
 
-export default function SectionHeader({
+export default async function SectionHeader({
   title,
   subtitle,
   href,
-  linkLabel = "View all",
+  linkLabel,
 }: SectionHeaderProps) {
+  const { t } = await getI18n();
+
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
       <div>
@@ -25,7 +29,7 @@ export default function SectionHeader({
           href={href}
           className="flex shrink-0 items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-primary-800"
         >
-          {linkLabel} <ArrowRightIcon className="size-4" />
+          {linkLabel ?? t("common.viewAll")} <ArrowRightIcon className="size-4 rtl:rotate-180" />
         </Link>
       )}
     </div>

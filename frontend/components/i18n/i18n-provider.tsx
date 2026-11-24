@@ -3,11 +3,11 @@
 import { createContext, useContext, useMemo } from "react";
 import { DEFAULT_LANG, type Lang } from "@/lib/i18n/config";
 import { createFormatter, type Formatter } from "@/lib/i18n/format";
-import type { en } from "@/lib/i18n/messages/en";
+import { enClient } from "@/lib/i18n/messages/en.client";
 import { createT, type Translate } from "@/lib/i18n/translate";
 
 // The texts that client components read (the same shape in every language)
-type ClientDictionary = (typeof en)["client"];
+type ClientDictionary = typeof enClient;
 
 interface I18nValue {
   lang: Lang;
@@ -15,11 +15,11 @@ interface I18nValue {
   format: Formatter;
 }
 
-// Without a provider (the admin area) the language is English and a text shows its key:
-// the admin area does not use these texts
+// Without a provider (the admin area) the language is English, with the real English texts:
+// the admin area shares some components (Modal, Pager, Logo) with the shop
 const fallback: I18nValue = {
   lang: DEFAULT_LANG,
-  t: createT<ClientDictionary>({}, DEFAULT_LANG),
+  t: createT<ClientDictionary>(enClient, DEFAULT_LANG),
   format: createFormatter(DEFAULT_LANG),
 };
 

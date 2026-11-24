@@ -1,5 +1,7 @@
 "use client";
 
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
+
 interface PagerProps {
   page: number;
   pages: number;
@@ -10,12 +12,15 @@ interface PagerProps {
 // Previous / Next buttons for a list whose page lives in component state.
 // (The store catalog uses real links instead: see components/ui/pagination.tsx)
 export default function Pager({ page, pages, onChange, className = "" }: PagerProps) {
+  const t = useT();
+  const format = useFormat();
+
   if (pages <= 1) return null;
 
   return (
-    <nav aria-label="Pagination" className={`flex items-center justify-between gap-3 text-sm ${className}`}>
+    <nav aria-label={t("pager.label")} className={`flex items-center justify-between gap-3 text-sm ${className}`}>
       <span className="text-ink-muted">
-        Page {page} of {pages}
+        {t("pager.pageOf", { page: format.number(page), pages: format.number(pages) })}
       </span>
       <div className="flex gap-2">
         <button
@@ -23,14 +28,14 @@ export default function Pager({ page, pages, onChange, className = "" }: PagerPr
           disabled={page <= 1}
           className="btn btn-secondary btn-sm"
         >
-          Previous
+          {t("pager.previous")}
         </button>
         <button
           onClick={() => onChange(page + 1)}
           disabled={page >= pages}
           className="btn btn-secondary btn-sm"
         >
-          Next
+          {t("pager.next")}
         </button>
       </div>
     </nav>
