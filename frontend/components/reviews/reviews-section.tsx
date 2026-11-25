@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { StarIcon, TriangleAlertIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import MyReviewPanel from "@/components/reviews/my-review-panel";
 import RatingSummaryCard from "@/components/reviews/rating-summary";
 import ReviewCard from "@/components/reviews/review-card";
@@ -12,10 +13,12 @@ import { productReviewsOptions } from "@/lib/queries/reviews";
 
 interface ReviewsSectionProps {
   productId: string;
+  /** The name as it is shown on the page */
   productName: string;
 }
 
 export default function ReviewsSection({ productId, productName }: ReviewsSectionProps) {
+  const t = useT();
   const [page, setPage] = useState(1);
 
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
@@ -37,7 +40,7 @@ export default function ReviewsSection({ productId, productName }: ReviewsSectio
     // scroll-mt: the sticky header must not cover the title when a link jumps here (#reviews)
     <section id="reviews" aria-labelledby="reviews-heading" className="mt-14 scroll-mt-32">
       <h2 id="reviews-heading" className="mb-5 text-xl font-semibold tracking-tight sm:text-2xl">
-        Customer reviews
+        {t("reviews.title")}
       </h2>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -64,28 +67,28 @@ export default function ReviewsSection({ productId, productName }: ReviewsSectio
           ) : isError ? (
             <EmptyState
               icon={TriangleAlertIcon}
-              title="We couldn't load the reviews"
+              title={t("reviews.loadError")}
               action={
                 <button onClick={() => refetch()} className="btn btn-secondary">
-                  Try again
+                  {t("error.retry")}
                 </button>
               }
             />
           ) : pastLastPage ? (
             <EmptyState
               icon={StarIcon}
-              title="There is nothing on this page"
+              title={t("reviews.pastLast")}
               action={
                 <button onClick={() => setPage(1)} className="btn btn-secondary">
-                  Go to the first page
+                  {t("reviews.firstPage")}
                 </button>
               }
             />
           ) : reviews.length === 0 ? (
             <EmptyState
               icon={StarIcon}
-              title="No reviews yet"
-              description="Reviews appear here after customers receive this product."
+              title={t("reviews.none")}
+              description={t("reviews.noneText")}
             />
           ) : (
             <>

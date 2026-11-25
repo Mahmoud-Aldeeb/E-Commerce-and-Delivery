@@ -2,16 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
-import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
-import { ArrowLeftIcon, EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, Loader2Icon } from "lucide-react";
 import toast from "react-hot-toast";
+import PasswordInput from "@/components/auth/password-input";
+import { useLang, useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import Logo from "@/components/layout/logo";
 import PageLoader from "@/components/ui/page-loader";
-import { siteConfig } from "@/config/site";
 import { useAuth } from "@/context/auth-context";
 import { getErrorMessage } from "@/lib/api";
+import { stripLang } from "@/lib/i18n/config";
 
 type Mode = "login" | "register";
 
@@ -19,9 +21,9 @@ type Mode = "login" | "register";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 // Only follow redirects to pages of this site (this blocks https://evil.com and //evil.com),
-// and never send the user back to the login page itself
+// and never send the user back to the login page itself (in any language)
 function safeRedirect(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/login")) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || stripLang(value).startsWith("/login")) {
     return "/";
   }
   return value;
@@ -31,11 +33,12 @@ const readRedirect = () =>
   safeRedirect(new URLSearchParams(window.location.search).get("redirect"));
 
 export default function LoginPage() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
+  const t = useT();
+  const lang = useLang();
   const { user, login, register, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
 
   // As soon as there is a signed-in user (after the form, or if they were already
   // signed in) leave this page
@@ -48,19 +51,17 @@ export default function LoginPage() {
       mode === "login"
         ? login(form.email.trim(), form.password)
         : register(form.name.trim(), form.email.trim(), form.password),
-    onSuccess: () => toast.success(mode === "login" ? "Welcome back!" : "Your account is ready"),
+    onSuccess: () =>
+      toast.success(mode === "login" ? t("auth.welcomeToast") : t("auth.accountReady")),
   });
 
   const googleAuth = useMutation({
     mutationFn: (idToken: string) => loginWithGoogle(idToken),
     onSuccess: ({ passwordRemoved }) => {
-      toast.success("Welcome!");
+      toast.success(t("auth.welcome"));
       // The user must know why the old password stopped working
       if (passwordRemoved) {
-        toast(
-          "Your account is now linked to Google, and your old password was removed. You can set a new one from My account.",
-          { id: "password-removed", duration: 8000 },
-        );
+        toast(t("auth.googleLinked"), { id: "password-removed", duration: 8000 });
       }
     },
   });
@@ -86,7 +87,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Logo />
-          <p className="text-sm text-ink-soft">{siteConfig.tagline}</p>
+          <p className="text-sm text-ink-soft">{t("auth.tagline")}</p>
         </div>
 
         <div className="card p-6">
@@ -94,7 +95,7 @@ export default function LoginPage() {
           <div
             className="mb-6 grid grid-cols-2 rounded-control bg-canvas p-1"
             role="group"
-            aria-label="Sign in or create an account"
+            aria-label={t("auth.modeLabel")}
           >
             {(["login", "register"] as const).map((option) => (
               <button
@@ -107,18 +108,16 @@ export default function LoginPage() {
                   : "text-ink-muted hover:text-ink"
                   }`}
               >
-                {option === "login" ? "Sign in" : "Create account"}
+                {option === "login" ? t("nav.signIn") : t("auth.createAccount")}
               </button>
             ))}
           </div>
 
           <h1 className="mb-1 text-xl font-semibold">
-            {isRegister ? "Create your account" : "Welcome back"}
+            {isRegister ? t("auth.createTitle") : t("auth.welcomeBack")}
           </h1>
           <p className="mb-5 text-sm text-ink-soft">
-            {isRegister
-              ? "Track your orders live and check out faster."
-              : "Sign in to continue to your account."}
+            {isRegister ? t("auth.createText") : t("auth.signInText")}
           </p>
 
           {GOOGLE_CLIENT_ID && (
@@ -133,14 +132,14 @@ export default function LoginPage() {
                       auth.reset();
                       if (response.credential) googleAuth.mutate(response.credential);
                     }}
-                    onError={() => toast.error("Google sign-in failed. Please try again.")}
+                    onError={() => toast.error(t("auth.googleFailed"))}
                   />
                 </GoogleOAuthProvider>
               </div>
 
               <div className="my-5 flex items-center gap-3 text-xs text-ink-muted">
                 <span className="h-px flex-1 bg-line" />
-                or
+                {t("auth.or")}
                 <span className="h-px flex-1 bg-line" />
               </div>
             </>
@@ -157,7 +156,7 @@ export default function LoginPage() {
             {isRegister && (
               <div>
                 <label htmlFor="name" className="field-label">
-                  Full name
+                  {t("auth.fullName")}
                 </label>
                 <input
                   id="name"
@@ -172,11 +171,12 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="email" className="field-label">
-                Email
+                {t("auth.email")}
               </label>
               <input
                 id="email"
                 type="email"
+                dir="ltr"
                 className="input"
                 value={form.email}
                 onChange={(event) => setField("email", event.target.value)}
@@ -189,38 +189,25 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between">
                 <label htmlFor="password" className="field-label">
-                  Password
+                  {t("auth.password")}
                 </label>
                 {!isRegister && (
                   <Link
                     href="/forgot-password"
                     className="text-xs font-medium text-primary-700 transition-colors hover:text-primary-800"
                   >
-                    Forgot password?
+                    {t("auth.forgot")}
                   </Link>
                 )}
               </div>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  className="input pr-11"
-                  value={form.password}
-                  onChange={(event) => setField("password", event.target.value)}
-                  autoComplete={isRegister ? "new-password" : "current-password"}
-                  minLength={isRegister ? 6 : undefined}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-ink-muted transition-colors hover:text-ink"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-                </button>
-              </div>
-              {isRegister && <p className="mt-1 text-xs text-ink-muted">At least 6 characters.</p>}
+              <PasswordInput
+                id="password"
+                value={form.password}
+                onChange={(value) => setField("password", value)}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                minLength={isRegister ? 6 : undefined}
+              />
+              {isRegister && <p className="mt-1 text-xs text-ink-muted">{t("auth.minChars")}</p>}
             </div>
 
             {failure && (
@@ -231,7 +218,7 @@ export default function LoginPage() {
 
             <button type="submit" disabled={busy} className="btn btn-primary btn-lg w-full">
               {busy && <Loader2Icon className="size-4 animate-spin" />}
-              {isRegister ? "Create account" : "Sign in"}
+              {isRegister ? t("auth.createAccount") : t("nav.signIn")}
             </button>
           </form>
         </div>
@@ -240,7 +227,7 @@ export default function LoginPage() {
           href="/"
           className="mt-6 flex items-center justify-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeftIcon className="size-4" /> Back to the store
+          <ArrowLeftIcon className="size-4 rtl:rotate-180" /> {t("auth.backToStore")}
         </Link>
       </div>
     </main>

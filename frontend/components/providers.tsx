@@ -7,6 +7,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/auth-context";
 import { CartProvider } from "@/context/cart-context";
 import { getQueryClient } from "@/lib/query-client";
+import { translateApiError } from "@/lib/i18n/api-errors";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   // No useState here on purpose: in the browser getQueryClient always returns the same client
@@ -15,7 +16,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   // lib/api.ts announces rate limiting with a window event: show a single toast for it
   useEffect(() => {
     const onRateLimited = () =>
-      toast.error("Too many requests. Please wait a moment and try again.", {
+      toast.error(translateApiError("Too many requests. Please wait a moment and try again."), {
         id: "rate-limit",
       });
     window.addEventListener("api:rate-limited", onRateLimited);

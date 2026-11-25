@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "@/components/i18n/link";
 import { ArrowLeftIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import Logo from "@/components/layout/logo";
 
 interface AuthShellProps {
@@ -7,6 +10,7 @@ interface AuthShellProps {
   description?: string;
   children: React.ReactNode;
   backHref?: string;
+  /** Default: "Back to sign in" in the language of the page */
   backLabel?: string;
 }
 
@@ -15,8 +19,10 @@ export default function AuthShell({
   description,
   children,
   backHref = "/login",
-  backLabel = "Back to sign in",
+  backLabel,
 }: AuthShellProps) {
+  const t = useT();
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
@@ -34,7 +40,7 @@ export default function AuthShell({
           href={backHref}
           className="mt-6 flex items-center justify-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeftIcon className="size-4" /> {backLabel}
+          <ArrowLeftIcon className="size-4 rtl:rotate-180" /> {backLabel ?? t("auth.backToSignIn")}
         </Link>
       </div>
     </main>

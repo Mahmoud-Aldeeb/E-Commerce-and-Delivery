@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import PageLoader from "@/components/ui/page-loader";
 import { useAuth } from "@/context/auth-context";
 
 // UX guard for private pages. The real protection is the API: it rejects
 // requests without a valid token, whatever this component renders.
 export default function RequireAuth({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+  // The localized router adds "/ar" to the sign-in address in the Arabic site
+  const router = useLocalizedRouter();
   const { user, isReady } = useAuth();
 
   useEffect(() => {

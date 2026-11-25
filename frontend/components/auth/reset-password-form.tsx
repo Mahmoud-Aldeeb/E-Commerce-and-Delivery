@@ -2,18 +2,20 @@
 
 import { useState } from "react";
 import Link from "@/components/i18n/link";
-import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2Icon } from "lucide-react";
 import toast from "react-hot-toast";
 import AuthShell from "@/components/auth/auth-shell";
 import PasswordInput from "@/components/auth/password-input";
+import { useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import PageLoader from "@/components/ui/page-loader";
 import api, { getErrorMessage } from "@/lib/api";
 import { useIsClient } from "@/lib/local-store";
 
 export default function ResetPasswordForm() {
-  const router = useRouter();
+  const t = useT();
+  const router = useLocalizedRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
 
@@ -25,7 +27,7 @@ export default function ResetPasswordForm() {
   const reset = useMutation({
     mutationFn: (value: string) => api.post("/auth/reset-password", { token: value, password }),
     onSuccess: () => {
-      toast.success("Password updated. Sign in with your new password.");
+      toast.success(t("auth.passwordUpdated"));
       router.replace("/login");
     },
   });
@@ -34,9 +36,9 @@ export default function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <AuthShell title="This link is not valid" description="The reset link is incomplete.">
+      <AuthShell title={t("auth.invalidLinkTitle")} description={t("auth.invalidLinkText")}>
         <Link href="/forgot-password" className="btn btn-primary w-full">
-          Request a new link
+          {t("auth.requestNewLink")}
         </Link>
       </AuthShell>
     );
@@ -45,7 +47,7 @@ export default function ResetPasswordForm() {
   const mismatch = confirm.length > 0 && confirm !== password;
 
   return (
-    <AuthShell title="Choose a new password" description="At least 6 characters.">
+    <AuthShell title={t("auth.newPasswordTitle")} description={t("auth.minChars")}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -56,7 +58,7 @@ export default function ResetPasswordForm() {
       >
         <div>
           <label htmlFor="new-password" className="field-label">
-            New password
+            {t("auth.newPassword")}
           </label>
           <PasswordInput
             id="new-password"
@@ -69,7 +71,7 @@ export default function ResetPasswordForm() {
 
         <div>
           <label htmlFor="confirm-password" className="field-label">
-            Confirm password
+            {t("auth.confirmPassword")}
           </label>
           <PasswordInput
             id="confirm-password"
@@ -78,14 +80,14 @@ export default function ResetPasswordForm() {
             autoComplete="new-password"
             minLength={6}
           />
-          {mismatch && <p className="mt-1 text-xs text-danger">The passwords do not match.</p>}
+          {mismatch && <p className="mt-1 text-xs text-danger">{t("auth.mismatch")}</p>}
         </div>
 
         {reset.isError && (
           <div role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
             <p>{getErrorMessage(reset.error)}</p>
             <Link href="/forgot-password" className="mt-1 inline-block font-medium underline">
-              Request a new link
+              {t("auth.requestNewLink")}
             </Link>
           </div>
         )}
@@ -96,7 +98,7 @@ export default function ResetPasswordForm() {
           className="btn btn-primary btn-lg w-full"
         >
           {reset.isPending && <Loader2Icon className="size-4 animate-spin" />}
-          Update password
+          {t("auth.updatePassword")}
         </button>
       </form>
     </AuthShell>

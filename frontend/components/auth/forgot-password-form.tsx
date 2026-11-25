@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2Icon, MailIcon } from "lucide-react";
 import AuthShell from "@/components/auth/auth-shell";
+import { useT } from "@/components/i18n/i18n-provider";
 import api, { getErrorMessage } from "@/lib/api";
 
 export default function ForgotPasswordForm() {
+  const t = useT();
   const [email, setEmail] = useState("");
 
   const request = useMutation({
@@ -16,26 +18,24 @@ export default function ForgotPasswordForm() {
   // The API answers the same way for every email, so this text never says "we found you"
   if (request.isSuccess) {
     return (
-      <AuthShell title="Check your email">
+      <AuthShell title={t("auth.checkEmailTitle")}>
         <div className="flex items-start gap-3 rounded-control bg-canvas p-3 text-sm text-ink-soft">
           <MailIcon className="mt-0.5 size-4 shrink-0 text-primary-700" />
-          <p>
-            If an account exists for <span className="font-medium text-ink">{email.trim()}</span>, we
-            sent a link to choose a new password. It works for 1 hour. Check your spam folder too.
-          </p>
+          <div>
+            {/* The address is Latin: on its own line it never mixes with the Arabic sentence */}
+            <p dir="ltr" className="text-start font-medium text-ink">{email.trim()}</p>
+            <p className="mt-1">{t("auth.checkEmailText")}</p>
+          </div>
         </div>
         <button onClick={() => request.reset()} className="btn btn-secondary mt-4 w-full">
-          Use a different email
+          {t("auth.useAnotherEmail")}
         </button>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell
-      title="Forgot your password?"
-      description="Enter your email and we will send you a link to choose a new one. It also works for accounts that use Google."
-    >
+    <AuthShell title={t("auth.forgotTitle")} description={t("auth.forgotText")}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -45,11 +45,12 @@ export default function ForgotPasswordForm() {
       >
         <div>
           <label htmlFor="email" className="field-label">
-            Email
+            {t("auth.email")}
           </label>
           <input
             id="email"
             type="email"
+            dir="ltr"
             className="input"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -67,7 +68,7 @@ export default function ForgotPasswordForm() {
 
         <button type="submit" disabled={request.isPending} className="btn btn-primary btn-lg w-full">
           {request.isPending && <Loader2Icon className="size-4 animate-spin" />}
-          Send reset link
+          {t("auth.sendLink")}
         </button>
       </form>
     </AuthShell>

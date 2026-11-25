@@ -45,8 +45,7 @@ export const storeInfo = {
 // The size chart of the store, in centimetres: ONE chart for every product.
 // These numbers are SAMPLES: replace them with the real measurements of your clothes
 export const sizeGuide = {
-  note: "Body measurements in centimetres. Between two sizes? Take the bigger one.",
-  columns: ["Chest", "Waist", "Hips"],
+  columns: ["chest", "waist", "hips"] as const,
   rows: [
     { size: "XS", values: ["82-87", "66-71", "88-93"] },
     { size: "S", values: ["88-93", "72-77", "94-99"] },

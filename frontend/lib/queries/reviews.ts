@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/auth-context";
+import { useT } from "@/components/i18n/i18n-provider";
 import api, { getErrorMessage } from "@/lib/api";
 import { productKeys } from "@/lib/queries/products";
 
@@ -134,6 +135,7 @@ export function useMyReviewState(productId: string) {
 
 export function useSaveReview(productId: string) {
   const queryClient = useQueryClient();
+  const t = useT();
 
   return useMutation({
     mutationFn: async (input: { rating: number; comment: string }) => {
@@ -148,7 +150,7 @@ export function useSaveReview(productId: string) {
       return data.review;
     },
     onSuccess: () => {
-      toast.success("Your review was saved");
+      toast.success(t("reviews.saved"));
       refreshAfterChange(queryClient);
     },
     // The API says why (for example that the product was not delivered to this customer)
@@ -158,13 +160,14 @@ export function useSaveReview(productId: string) {
 
 export function useDeleteMyReview(productId: string) {
   const queryClient = useQueryClient();
+  const t = useT();
 
   return useMutation({
     mutationFn: async () => {
       await api.delete(`/products/${productId}/reviews`);
     },
     onSuccess: () => {
-      toast.success("Your review was deleted");
+      toast.success(t("reviews.deleted"));
       refreshAfterChange(queryClient);
     },
     onError: (error) => toast.error(getErrorMessage(error)),

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface PasswordInputProps {
   id: string;
@@ -18,6 +19,7 @@ export default function PasswordInput({
   autoComplete,
   minLength,
 }: PasswordInputProps) {
+  const t = useT();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -25,7 +27,7 @@ export default function PasswordInput({
       <input
         id={id}
         type={visible ? "text" : "password"}
-        className="input pr-11"
+        className="input pe-11"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
@@ -35,8 +37,8 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-ink-muted transition-colors hover:text-ink"
-        aria-label={visible ? "Hide password" : "Show password"}
+        className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-ink-muted transition-colors hover:text-ink"
+        aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
       >
         {visible ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
       </button>

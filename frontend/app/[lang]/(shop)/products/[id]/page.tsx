@@ -97,7 +97,7 @@ async function ProductContent({ params }: Props) {
       {/* The key resets the chosen size, colour and image when another product is opened */}
       <ProductDetails key={product.id} product={product} categoryLabel={categoryLabel} />
 
-      <ReviewsSection productId={product.id} productName={product.name} />
+      <ReviewsSection productId={product.id} productName={name} />
 
       {/* Secondary content streams in by itself: it never delays the product above */}
       <Suspense fallback={null}>

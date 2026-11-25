@@ -1,4 +1,6 @@
 import axios, { isAxiosError } from "axios";
+import { translateApiError } from "@/lib/i18n/api-errors";
+import { localizeHref, stripLang } from "@/lib/i18n/config";
 
 const isServer = typeof window === "undefined";
 
@@ -38,11 +40,13 @@ api.interceptors.response.use(
           pathname.includes("/login") || pathname.includes("/register");
 
         if (!onAuthPage) {
-          // The login page reads ?redirect= and brings the user back afterwards
-          // const redirect = encodeURIComponent(pathname + search);
-          // window.location.href = `/login?redirect=${redirect}`;
-
-          const loginUrl = new URL("/login", window.location.origin);
+          // The login page reads ?redirect= and brings the user back afterwards.
+          // An Arabic page ("/ar/...") sends the user to the Arabic login page
+          const lang = stripLang(pathname) === pathname ? "en" : "ar";
+          const loginUrl = new URL(
+            localizeHref("/login", lang),
+            window.location.origin,
+          );
           loginUrl.searchParams.set("redirect", pathname + search);
           window.location.assign(loginUrl.toString());
         }
@@ -71,12 +75,18 @@ export function getErrorMessage(
 ): string {
   if (isAxiosError(error)) {
     const message = error.response?.data?.message;
-    if (typeof message === "string" && message) return message;
-    if (Array.isArray(message) && message.length > 0) return String(message[0]);
-    if (!error.response)
-      return "Cannot reach the server. Check your connection.";
+    if (typeof message === "string" && message)
+      return translateApiError(message);
+    if (Array.isArray(message) && message.length > 0) {
+      return translateApiError(String(message[0]));
+    }
+    if (!error.response) {
+      return translateApiError(
+        "Cannot reach the server. Check your connection.",
+      );
+    }
   }
-  return fallback;
+  return translateApiError(fallback);
 }
 
 export default api;

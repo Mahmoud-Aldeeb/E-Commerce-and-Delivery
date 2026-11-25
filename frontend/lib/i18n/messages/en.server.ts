@@ -126,4 +126,8 @@ export const enServer = {
     notFound: "Product not found",
     buyOnline: "Buy {name} online.",
   },
+  authPages: {
+    forgot: "Forgot password",
+    reset: "Reset password",
+  },
 } as const;

@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import api from "@/lib/api";
+import { useLang } from "@/components/i18n/i18n-provider";
+import { localizeHref } from "@/lib/i18n/config";
 import { createLocalStore, useIsClient, useLocalStore } from "@/lib/local-store";
 import type { User } from "@/types";
 
@@ -53,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const token = useLocalStore(tokenStore);
   const storedUser = useLocalStore(userStore);
   const isReady = useIsClient();
+  const lang = useLang();
 
   // A user without a token (or the opposite) is a broken session: treat it as logged out
   const user = token ? storedUser : null;
@@ -99,13 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.clear();
     userStore.clear();
     // A full navigation also resets every cached query and context,
-    // so nothing of this user stays in memory
-    // window.location.assign("/");
-    window.location.href = new URL(
-      "/",
-      window.location.origin
-    ).toString();
-  }, []);
+    // so nothing of this user stays in memory. The Arabic site goes back to "/ar"
+    window.location.href = new URL(localizeHref("/", lang), window.location.origin).toString();
+  }, [lang]);
 
   const updateUser = useCallback((changes: Partial<User>) => {
     const current = userStore.getSnapshot();

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Loader2Icon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import StarInput from "@/components/reviews/star-input";
 import { useSaveReview, type MyReview } from "@/lib/queries/reviews";
 
@@ -16,6 +17,7 @@ interface ReviewFormProps {
 }
 
 export default function ReviewForm({ productId, existing, onDone, onCancel }: ReviewFormProps) {
+  const t = useT();
   const save = useSaveReview(productId);
   const commentId = useId();
   const [rating, setRating] = useState(existing?.rating ?? 0);
@@ -26,7 +28,7 @@ export default function ReviewForm({ productId, existing, onDone, onCancel }: Re
     event.preventDefault();
 
     if (rating < 1) {
-      setError("Choose a rating from 1 to 5.");
+      setError(t("reviews.chooseRating"));
       return;
     }
     setError(null);
@@ -53,7 +55,7 @@ export default function ReviewForm({ productId, existing, onDone, onCancel }: Re
 
       <div>
         <label htmlFor={commentId} className="field-label">
-          Your review (optional)
+          {t("reviews.commentLabel")}
         </label>
         <textarea
           id={commentId}
@@ -62,10 +64,10 @@ export default function ReviewForm({ productId, existing, onDone, onCancel }: Re
           className="input"
           value={comment}
           onChange={(event) => setComment(event.target.value)}
-          placeholder="What did you like or not like about it?"
+          placeholder={t("reviews.commentPlaceholder")}
           disabled={save.isPending}
         />
-        <p className="mt-1 text-right text-xs text-ink-muted">
+        <p className="mt-1 text-end text-xs text-ink-muted">
           {comment.length}/{MAX_COMMENT}
         </p>
       </div>
@@ -78,12 +80,12 @@ export default function ReviewForm({ productId, existing, onDone, onCancel }: Re
             disabled={save.isPending}
             className="btn btn-secondary btn-sm"
           >
-            Cancel
+            {t("reviews.cancel")}
           </button>
         )}
         <button type="submit" disabled={save.isPending} className="btn btn-primary btn-sm">
           {save.isPending && <Loader2Icon className="size-4 animate-spin" />}
-          {existing ? "Save changes" : "Submit review"}
+          {existing ? t("reviews.saveChanges") : t("reviews.submit")}
         </button>
       </div>
     </form>

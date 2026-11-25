@@ -30,7 +30,7 @@ export default function SizeGuide() {
                   <th scope="col" className="px-4 py-2 text-start font-semibold">{t("sizeGuide.size")}</th>
                   {sizeGuide.columns.map((column) => (
                     <th key={column} scope="col" className="px-4 py-2 text-end font-semibold">
-                      {t("sizeGuide.columnCm", { column })}
+                      {t("sizeGuide.columnCm", { column: t(`sizeGuide.${column}`) })}
                     </th>
                   ))}
                 </tr>
@@ -49,7 +49,7 @@ export default function SizeGuide() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-ink-muted">{sizeGuide.note}</p>
+          <p className="mt-3 text-xs text-ink-muted">{t("sizeGuide.note")}</p>
         </Modal>
       )}
     </>
