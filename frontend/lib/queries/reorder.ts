@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+import { useFormat, useLang, useT } from "@/components/i18n/i18n-provider";
 import { useCart } from "@/context/cart-context";
 import { getErrorMessage, getErrorStatus } from "@/lib/api";
 import { productDetailOptions } from "@/lib/queries/products";
@@ -11,6 +12,9 @@ import type { Order } from "@/types";
 export function useReorder() {
   const queryClient = useQueryClient();
   const { addToCart } = useCart();
+  const t = useT();
+  const lang = useLang();
+  const format = useFormat();
 
   return useMutation({
     mutationFn: async (order: Order) => {
@@ -35,20 +39,19 @@ export function useReorder() {
       const products = results.map((result) =>
         result.status === "fulfilled" ? result.value : null,
       );
-      return planReorder(order.items, products);
+      return planReorder(order.items, products, lang);
     },
 
     onSuccess: (plan) => {
       const chooseNote =
         plan.chooseOptions.length > 0
-          ? `Choose the size or colour yourself: ${listNames(plan.chooseOptions)}`
+          ? t("reorder.choose", {
+              names: listNames(plan.chooseOptions, lang, t, format),
+            })
           : null;
 
       if (plan.add.length === 0) {
-        toast.error(
-          chooseNote ??
-            "None of the items in this order are available right now.",
-        );
+        toast.error(chooseNote ?? t("reorder.none"));
         return;
       }
 
@@ -56,17 +59,22 @@ export function useReorder() {
       for (const line of plan.add)
         addToCart(line.product, line.quantity, line.variant);
 
-      const count = plan.add.length;
-      toast.success(
-        `${count} ${count === 1 ? "item" : "items"} added to your cart`,
-      );
+      toast.success(t.plural("reorder.added", plan.add.length));
 
       const notes: string[] = [];
       if (plan.reduced.length > 0) {
-        notes.push(`Less stock than before: ${listNames(plan.reduced)}`);
+        notes.push(
+          t("reorder.reduced", {
+            names: listNames(plan.reduced, lang, t, format),
+          }),
+        );
       }
       if (plan.unavailable.length > 0) {
-        notes.push(`Not available: ${listNames(plan.unavailable)}`);
+        notes.push(
+          t("reorder.unavailable", {
+            names: listNames(plan.unavailable, lang, t, format),
+          }),
+        );
       }
       if (chooseNote) notes.push(chooseNote);
       if (notes.length > 0) toast(notes.join(". "), { duration: 7000 });

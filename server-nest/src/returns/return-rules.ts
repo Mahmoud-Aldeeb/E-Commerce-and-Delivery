@@ -50,6 +50,8 @@ export type ReturnLine = {
   variant: string | null;
   variantLabel: string | null;
   name: string;
+  // The Arabic name of the day it was ordered: an old order has none (the Arabic site shows the English name)
+  nameAr?: string;
   image: string;
   price: number;
   quantity: number;
@@ -103,6 +105,9 @@ export function parseLines(items: unknown): ReturnLine[] {
           ? entry.variantLabel
           : null,
       name: typeof entry.name === 'string' ? entry.name : 'Product',
+      ...(typeof entry.nameAr === 'string' && entry.nameAr
+        ? { nameAr: entry.nameAr }
+        : {}),
       image: typeof entry.image === 'string' ? entry.image : '',
       price,
       quantity,
@@ -201,6 +206,7 @@ export function planReturn(
       variant: line.variant,
       variantLabel: line.variantLabel,
       name: line.name,
+      ...(line.nameAr ? { nameAr: line.nameAr } : {}),
       image: line.image,
       price: line.price,
       quantity,

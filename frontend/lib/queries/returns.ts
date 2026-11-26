@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import api, { getErrorMessage } from "@/lib/api";
+import { useT } from "@/components/i18n/i18n-provider";
 import { adminKeys } from "@/lib/queries/admin";
 import { productKeys } from "@/lib/queries/products";
 import { walletKeys } from "@/lib/queries/wallet";
@@ -78,6 +79,7 @@ export interface NewReturn {
 
 export function useCreateReturn() {
   const queryClient = useQueryClient();
+  const t = useT();
 
   return useMutation({
     mutationFn: async ({ orderId, ...body }: NewReturn) => {
@@ -88,7 +90,7 @@ export function useCreateReturn() {
       return data.returnRequest;
     },
     onSuccess: () => {
-      toast.success("Return requested. The store will answer soon.");
+      toast.success(t("returns.toastRequested"));
       queryClient.invalidateQueries({ queryKey: returnKeys.all });
     },
     onError: (error) => {
@@ -101,6 +103,7 @@ export function useCreateReturn() {
 
 export function useCancelReturn() {
   const queryClient = useQueryClient();
+  const t = useT();
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -110,7 +113,7 @@ export function useCancelReturn() {
       return data.returnRequest;
     },
     onSuccess: () => {
-      toast.success("Return cancelled");
+      toast.success(t("returns.toastCancelled"));
       queryClient.invalidateQueries({ queryKey: returnKeys.all });
     },
     onError: (error) => {

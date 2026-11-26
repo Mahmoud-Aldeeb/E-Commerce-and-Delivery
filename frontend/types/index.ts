@@ -170,6 +170,7 @@ export interface ReturnLine {
   variant: string | null;
   variantLabel: string | null;
   name: string;
+  nameAr?: string | null; // the Arabic name of the day it was ordered (an old return has none)
   image: string;
   price: number;
   quantity: number;

@@ -4,66 +4,86 @@ import { useState } from "react";
 import Link from "@/components/i18n/link";
 import { useQuery } from "@tanstack/react-query";
 import { Undo2Icon } from "lucide-react";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import ReturnDialog from "@/components/orders/return-dialog";
 import ReturnItems from "@/components/returns/return-items";
 import ReturnStatusBadge from "@/components/returns/return-status-badge";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
-import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
+import { translateApiError } from "@/lib/i18n/api-errors";
+import type { Formatter } from "@/lib/i18n/format";
 import { orderReturnsOptions, useCancelReturn } from "@/lib/queries/returns";
-import { reasonLabel, returnNumber } from "@/lib/returns";
+import { REASON_KEYS, returnNumber } from "@/lib/returns";
 import type { Order, ReturnRequest } from "@/types";
+
+type T = ReturnType<typeof useT>;
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
-// "your mobile wallet (01012345678)", "your InstaPay (mona@instapay)", "your card"
-function destinationOf(request: ReturnRequest): string {
-  const details = request.refundDestinationDetails ? ` (${request.refundDestinationDetails})` : "";
-  if (request.refundMethod === "MOBILE_WALLET") return `your mobile wallet${details}`;
-  if (request.refundMethod === "INSTAPAY") return `your InstaPay${details}`;
-  return "your card";
+// "your mobile wallet (01012345678)", "your InstaPay (mona@instapay)", "your card".
+// Only a mobile wallet or an InstaPay refund has details: the API checks them
+function destinationOf(request: ReturnRequest, t: T): string {
+  const details = request.refundDestinationDetails ?? "-";
+  if (request.refundMethod === "MOBILE_WALLET") return t("returns.destMobile", { details });
+  if (request.refundMethod === "INSTAPAY") return t("returns.destInstapay", { details });
+  return t("returns.destCard");
 }
 
 // Where the money will go, before it is paid
-function whereItGoes(request: ReturnRequest): string {
+function whereItGoes(request: ReturnRequest, t: T, format: Formatter): string {
   const wallet = request.walletRefundAmount;
   const rest = round2(request.refundAmount - wallet);
 
-  if (rest <= 0) return `${formatPrice(request.refundAmount)} is added to your store wallet`;
-  if (wallet > 0) return `${formatPrice(wallet)} is added to your store wallet and ${formatPrice(rest)} goes to ${destinationOf(request)}`;
-  return `${formatPrice(request.refundAmount)} goes to ${destinationOf(request)}`;
+  if (rest <= 0) return t("returns.toWalletOnly", { amount: format.price(request.refundAmount) });
+
+  const destination = destinationOf(request, t);
+  if (wallet > 0) {
+    return t("returns.toWalletAndRest", {
+      wallet: format.price(wallet),
+      rest: format.price(rest),
+      destination,
+    });
+  }
+  return t("returns.toDestination", { amount: format.price(request.refundAmount), destination });
 }
 
 // What the store said, and where the money is, in words a customer understands
 function StatusNote({ request }: { request: ReturnRequest }) {
+  const t = useT();
+  const format = useFormat();
   let text: string;
 
   if (request.status === "REQUESTED") {
-    text = `The store will answer soon. If it approves the return and receives the items, ${whereItGoes(request)}. You can cancel until it answers.`;
+    text = t("returns.noteRequested", { where: whereItGoes(request, t, format) });
   } else if (request.status === "APPROVED") {
-    text = `Approved. ${request.adminNote ?? "Contact the store to arrange how to send the items back."} When the items arrive, ${whereItGoes(request)}.`;
+    text = t("returns.noteApproved", {
+      note: request.adminNote ?? t("returns.approvedDefault"),
+      where: whereItGoes(request, t, format),
+    });
   } else if (request.status === "COMPLETED") {
     const wallet = request.walletRefundAmount;
     const rest = round2(request.refundAmount - wallet);
     const parts: string[] = [];
 
-    if (wallet > 0) parts.push(`${formatPrice(wallet)} was added to your store wallet.`);
+    if (wallet > 0) parts.push(t("returns.doneWallet", { amount: format.price(wallet) }));
     if (rest > 0 && request.refundMethod === "ORIGINAL_PAYMENT") {
-      if (request.refundStatus === "refunded")
-        parts.push(`${formatPrice(rest)} was returned to your card. Banks usually take 5 to 10 business days to show it.`);
-      else if (request.refundStatus === "pending") parts.push(`Your refund of ${formatPrice(rest)} is being processed.`);
-      else parts.push(`Your refund of ${formatPrice(rest)} is being reviewed by our team. You do not need to do anything.`);
+      const amount = format.price(rest);
+      if (request.refundStatus === "refunded") parts.push(t("returns.doneCard", { amount }));
+      else if (request.refundStatus === "pending") parts.push(t("returns.donePending", { amount }));
+      else parts.push(t("returns.doneReview", { amount }));
     } else if (rest > 0) {
+      const amount = format.price(rest);
+      const destination = destinationOf(request, t);
       parts.push(
         request.refundStatus === "manual-pending"
-          ? `The store will send ${formatPrice(rest)} to ${destinationOf(request)}. It can take a few days.`
-          : `The store sent ${formatPrice(rest)} to ${destinationOf(request)}.`,
+          ? t("returns.doneManualPending", { amount, destination })
+          : t("returns.doneManualSent", { amount, destination }),
       );
     }
-    text = parts.length > 0 ? parts.join(" ") : "Completed. There was nothing to refund.";
+    text = parts.length > 0 ? parts.join(" ") : t("returns.doneNothing");
   } else if (request.status === "REJECTED") {
-    text = request.adminNote ? `The store refused this return: ${request.adminNote}` : "The store refused this return.";
+    text = request.adminNote ? t("returns.rejectedNote", { note: request.adminNote }) : t("returns.rejected");
   } else {
-    text = "You cancelled this return.";
+    text = t("returns.cancelled");
   }
 
   return (
@@ -73,7 +93,7 @@ function StatusNote({ request }: { request: ReturnRequest }) {
         <>
           {" "}
           <Link href="/wallet" className="font-medium text-primary-700 hover:underline">
-            See your wallet
+            {t("returns.seeWallet")}
           </Link>
         </>
       )}
@@ -83,6 +103,8 @@ function StatusNote({ request }: { request: ReturnRequest }) {
 
 // On the page of a delivered order: can it be returned, and the returns it already has
 export default function ReturnsSection({ order }: { order: Order }) {
+  const t = useT();
+  const format = useFormat();
   const { data, isPending, isError, refetch } = useQuery(orderReturnsOptions(order.id));
   const cancel = useCancelReturn();
   const [asking, setAsking] = useState(false);
@@ -93,10 +115,10 @@ export default function ReturnsSection({ order }: { order: Order }) {
   if (isError || !data) {
     return (
       <section className="card p-5">
-        <h2 className="text-sm font-semibold">Returns</h2>
-        <p className="mt-1 text-xs text-ink-muted">We couldn&apos;t load the returns of this order.</p>
+        <h2 className="text-sm font-semibold">{t("returns.title")}</h2>
+        <p className="mt-1 text-xs text-ink-muted">{t("returns.loadError")}</p>
         <button onClick={() => refetch()} className="btn btn-secondary btn-sm mt-3 w-full">
-          Try again
+          {t("error.retry")}
         </button>
       </section>
     );
@@ -107,21 +129,21 @@ export default function ReturnsSection({ order }: { order: Order }) {
 
   return (
     <section className="card p-5">
-      <h2 className="text-sm font-semibold">Returns</h2>
+      <h2 className="text-sm font-semibold">{t("returns.title")}</h2>
 
       {eligibility.eligible && hasUnits ? (
         <>
           <p className="mt-1 text-xs text-ink-muted">
-            If an item has a manufacturing defect, you can return it until {formatDate(eligibility.windowEndsAt)}.
+            {t("returns.eligibleText", { date: format.date(eligibility.windowEndsAt) })}
           </p>
           <button onClick={() => setAsking(true)} className="btn btn-secondary btn-sm mt-3 w-full">
-            <Undo2Icon className="size-4" /> Return a defective item
+            <Undo2Icon className="size-4" /> {t("returns.returnButton")}
           </button>
         </>
       ) : !eligibility.eligible ? (
-        <p className="mt-1 text-xs text-ink-muted">{eligibility.message}.</p>
+        <p className="mt-1 text-xs text-ink-muted">{translateApiError(eligibility.message)}.</p>
       ) : (
-        <p className="mt-1 text-xs text-ink-muted">Every item of this order is already in a return.</p>
+        <p className="mt-1 text-xs text-ink-muted">{t("returns.allInReturn")}</p>
       )}
 
       {data.returnRequests.length > 0 && (
@@ -130,8 +152,11 @@ export default function ReturnsSection({ order }: { order: Order }) {
             <li key={request.id}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-xs font-semibold">{returnNumber(request.id)}</p>
-                  <p className="text-xs text-ink-muted">{formatDateTime(request.createdAt)}</p>
+                  {/* A code keeps its own direction: "#R-AB12CD34" would flip in an Arabic page */}
+                  <p dir="ltr" className="text-start font-mono text-xs font-semibold">
+                    {returnNumber(request.id)}
+                  </p>
+                  <p className="text-xs text-ink-muted">{format.dateTime(request.createdAt)}</p>
                 </div>
                 <ReturnStatusBadge status={request.status} />
               </div>
@@ -140,7 +165,7 @@ export default function ReturnsSection({ order }: { order: Order }) {
                 <ReturnItems items={request.items} />
               </div>
               <p className="mt-2 text-xs text-ink-soft">
-                {reasonLabel(request.reason)}
+                {t(REASON_KEYS[request.reason])}
                 {request.comment ? `: ${request.comment}` : ""}
               </p>
 
@@ -151,7 +176,7 @@ export default function ReturnsSection({ order }: { order: Order }) {
                   onClick={() => setCancelling(request)}
                   className="btn btn-secondary btn-sm mt-3 w-full hover:text-danger"
                 >
-                  Cancel request
+                  {t("returns.cancelRequest")}
                 </button>
               )}
             </li>
@@ -163,9 +188,9 @@ export default function ReturnsSection({ order }: { order: Order }) {
 
       {cancelling && (
         <ConfirmDialog
-          title="Cancel this return request?"
-          description="The items stay with you and nothing is refunded. You can ask again while the return days last."
-          confirmLabel="Cancel request"
+          title={t("returns.cancelTitle")}
+          description={t("returns.cancelText")}
+          confirmLabel={t("returns.cancelRequest")}
           isPending={cancel.isPending}
           onConfirm={() => cancel.mutate(cancelling.id, { onSuccess: () => setCancelling(null) })}
           onCancel={() => setCancelling(null)}

@@ -49,3 +49,20 @@ export const returnNumber = (id: string): string =>
 export const returnItemCount = (
   lines: Pick<ReturnLine, "quantity">[],
 ): number => lines.reduce((sum, line) => sum + line.quantity, 0);
+
+// The keys of the dictionary for the customer pages (the admin keeps the English texts above)
+export const REASON_KEYS = {
+  DEFECTIVE: "returns.reasonDefective",
+  WRONG_ITEM: "returns.reasonWrongItem",
+  NOT_AS_DESCRIBED: "returns.reasonNotAsDescribed",
+  DOES_NOT_FIT: "returns.reasonDoesNotFit",
+  OTHER: "returns.reasonOther",
+} as const satisfies Record<ReturnReason, string>;
+
+export const RETURN_STATUS_KEYS = {
+  REQUESTED: "returns.statusRequested",
+  APPROVED: "returns.statusApproved",
+  COMPLETED: "returns.statusCompleted",
+  REJECTED: "returns.statusRejected",
+  CANCELLED: "returns.statusCancelled",
+} as const satisfies Record<ReturnStatus, string>;

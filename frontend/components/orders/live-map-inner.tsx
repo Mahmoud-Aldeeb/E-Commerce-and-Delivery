@@ -5,6 +5,7 @@ import L from "leaflet";
 import { MapPinIcon } from "lucide-react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import type { MapPoint } from "@/lib/orders";
 
 // Created once, outside the component: the same objects are reused on every render.
@@ -25,7 +26,7 @@ const destinationIcon = L.divIcon({
   popupAnchor: [0, -38],
 });
 
-const timeFormat = new Intl.DateTimeFormat("en-US", { timeStyle: "short" });
+
 
 type Stage = "none" | "single" | "both";
 
@@ -69,31 +70,34 @@ export interface LiveMapProps {
 }
 
 export default function LiveMapInner({ destination, courier }: LiveMapProps) {
+  const t = useT();
+  const format = useFormat();
   const start = courier ?? destination;
 
   if (!start) {
     return (
       <div className="flex h-72 flex-col items-center justify-center rounded-card border border-line bg-canvas text-center">
         <MapPinIcon className="mb-2 size-8 text-ink-muted" />
-        <p className="text-sm text-ink-soft">The map will appear once a location is available.</p>
+        <p className="text-sm text-ink-soft">{t("map.noLocation")}</p>
       </div>
     );
   }
 
-  const updated = courier?.updatedAt ? timeFormat.format(new Date(courier.updatedAt)) : null;
+  const updated = courier?.updatedAt ? format.time(courier.updatedAt) : null;
 
   return (
     <div
       role="region"
-      aria-label="Delivery map"
+      aria-label={t("map.label")}
       className="relative h-72 overflow-hidden rounded-card border border-line sm:h-80"
     >
-      {/* `center` and `zoom` are only the starting view: FitMap does the rest */}
+      {/* `center` and `zoom` are only the starting view: FitMap does the rest.
+          The map itself is always left to right: Leaflet lays its tiles out wrongly inside an RTL page */}
       <MapContainer
         center={[start.lat, start.lng]}
         zoom={15}
         scrollWheelZoom={false}
-        className="size-full"
+        className="size-full [direction:ltr]"
       >
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -101,26 +105,26 @@ export default function LiveMapInner({ destination, courier }: LiveMapProps) {
         />
         {destination && (
           <Marker position={[destination.lat, destination.lng]} icon={destinationIcon}>
-            <Popup>Your delivery address</Popup>
+            <Popup>{t("map.destination")}</Popup>
           </Marker>
         )}
         {courier && (
           <Marker position={[courier.lat, courier.lng]} icon={courierIcon}>
-            <Popup>Your courier</Popup>
+            <Popup>{t("map.courier")}</Popup>
           </Marker>
         )}
         <FitMap destination={destination} courier={courier} />
       </MapContainer>
 
       {/* Leaflet panes use z-index up to 1000, so the label needs a higher one */}
-      <div className="absolute left-3 top-3 z-[1000] rounded-full bg-surface px-3 py-1.5 text-xs font-medium shadow-card">
+      <div className="absolute start-3 top-3 z-[1000] rounded-full bg-surface px-3 py-1.5 text-xs font-medium shadow-card">
         {courier ? (
           <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-success" />
-            Live{updated ? ` · updated ${updated}` : ""}
+            {updated ? t("map.liveUpdated", { time: updated }) : t("map.live")}
           </span>
         ) : (
-          "Waiting for the courier's location"
+          t("map.waiting")
         )}
       </div>
     </div>

@@ -75,6 +75,28 @@ const AR: Record<string, string> = {
   "Your browser does not support location.": "متصفحك لا يدعم تحديد الموقع.",
   "Could not get your location.": "تعذّر الحصول على موقعك.",
 
+  // Returns (server-nest/src/returns/return-rules.ts). The number of days is the one of RETURN_WINDOW_DAYS
+  "Choose at least one item to return": "اختر منتجًا واحدًا على الأقل لإرجاعه",
+  "One of the items is not in this order": "أحد المنتجات ليس في هذا الطلب",
+  "Quantity must be a whole number above 0":
+    "يجب أن تكون الكمية عددًا صحيحًا أكبر من 0",
+  "Only a delivered order can be returned":
+    "لا يمكن إرجاع إلا الطلب الذي تم تسليمه",
+  "This order has no delivery date: please contact the store to return it":
+    "ليس لهذا الطلب تاريخ تسليم: تواصل مع المتجر لإرجاعه",
+  "The 14 days to return this order have passed":
+    "انتهت الـ14 يومًا المخصصة لإرجاع هذا الطلب",
+  "A card payment is refunded to the card":
+    "المبلغ المدفوع بالبطاقة يُسترد إلى البطاقة",
+  "An order paid from the wallet is refunded to the wallet":
+    "الطلب المدفوع من المحفظة يُسترد إلى المحفظة",
+  "This refund method is not available for this order":
+    "طريقة الاسترداد هذه غير متاحة لهذا الطلب",
+  "Enter the mobile number of your wallet, like 01012345678":
+    "أدخل رقم الموبايل الخاص بمحفظتك، مثل 01012345678",
+  "Enter your InstaPay address (like name@instapay) or the mobile number linked to it":
+    "أدخل عنوان إنستاباي (مثل name@instapay) أو رقم الموبايل المرتبط به",
+
   // The courier portal
   "Delivery not found": "التوصيل غير موجود",
   "Delivery not found or not active": "التوصيل غير موجود أو غير نشط",

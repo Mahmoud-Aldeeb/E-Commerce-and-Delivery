@@ -1,5 +1,12 @@
 import { variantLabel } from "@/lib/cart-line";
+import type { Lang } from "@/lib/i18n/config";
+import { localized, optionLabel } from "@/lib/i18n/content";
+import type { Formatter } from "@/lib/i18n/format";
+import type { enClient } from "@/lib/i18n/messages/en.client";
+import type { Translate } from "@/lib/i18n/translate";
 import type { OrderItem, Product, ProductVariant } from "@/types";
+
+type T = Translate<typeof enClient>;
 
 export interface ReorderPlan {
   /** What goes into the cart, with the quantity already limited by the stock (of the option, if it has one) */
@@ -14,18 +21,23 @@ export interface ReorderPlan {
 
 type ReorderItem = Pick<
   OrderItem,
-  "name" | "quantity" | "variant" | "variantLabel"
+  "name" | "nameAr" | "quantity" | "variant" | "variantLabel"
 >;
 
-// "Shirt (M / Black)": the name the customer knows the line by
-const nameOf = (item: ReorderItem) =>
-  item.variantLabel ? `${item.name} (${item.variantLabel})` : item.name;
+// "Shirt (M / Black)": the name the customer knows the line by, in the language of the page
+const nameOf = (item: ReorderItem, lang: Lang) => {
+  const name = localized(lang, item.name, item.nameAr);
+  return item.variantLabel
+    ? `${name} (${optionLabel(item.variantLabel, lang)})`
+    : name;
+};
 
 // `products[i]` is the CURRENT product of `items[i]` (with its variants), or null when it could not
 // be found. The order only remembers the price and the stock of the day it was placed
 export function planReorder(
   items: ReorderItem[],
   products: (Product | null)[],
+  lang: Lang,
 ): ReorderPlan {
   const plan: ReorderPlan = {
     add: [],
@@ -36,7 +48,7 @@ export function planReorder(
 
   items.forEach((item, index) => {
     const product = products[index];
-    const name = nameOf(item);
+    const name = nameOf(item, lang);
 
     if (!product) {
       plan.unavailable.push(name);
@@ -53,7 +65,7 @@ export function planReorder(
         return;
       }
     } else if (options.length > 0) {
-      plan.chooseOptions.push(item.name);
+      plan.chooseOptions.push(localized(lang, item.name, item.nameAr));
       return;
     }
 
@@ -74,10 +86,21 @@ export function planReorder(
   return plan;
 }
 
-// "A, B, C and 2 more": a message must stay short
-export function listNames(names: string[], max = 3): string {
-  if (names.length <= max) return names.join(", ");
-  return `${names.slice(0, max).join(", ")} and ${names.length - max} more`;
+// "A, B, C and 2 more" (Arabic: "أ، ب، ج و2 أخرى"): a message must stay short
+export function listNames(
+  names: string[],
+  lang: Lang,
+  t: T,
+  format: Formatter,
+  max = 3,
+): string {
+  // Arabic has its own comma
+  const separator = lang === "ar" ? "، " : ", ";
+  if (names.length <= max) return names.join(separator);
+  return t("reorder.andMore", {
+    names: names.slice(0, max).join(separator),
+    count: format.number(names.length - max),
+  });
 }
 
 export { variantLabel };
