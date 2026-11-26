@@ -4,19 +4,22 @@ import { useState } from "react";
 import Link from "@/components/i18n/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDownRightIcon, ArrowUpRightIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import EmptyState from "@/components/ui/empty-state";
 import Pager from "@/components/ui/pager";
-import { formatDateTime, formatPrice } from "@/lib/format";
-import { orderNumber } from "@/lib/orders";
+import { orderNumberInText } from "@/lib/orders";
 import { walletOptions, type WalletTransaction } from "@/lib/queries/wallet";
 
-const TYPE_TEXT: Record<WalletTransaction["type"], string> = {
-  RETURN_REFUND: "Refund of a return",
-  ORDER_PAYMENT: "Paid for an order",
-  ORDER_REFUND: "Refund of a cancelled order",
-};
+// Each type of transaction has its text in the dictionary
+const TYPE_TEXT = {
+  RETURN_REFUND: "wallet.returnRefund",
+  ORDER_PAYMENT: "wallet.orderPayment",
+  ORDER_REFUND: "wallet.orderRefund",
+} as const satisfies Record<WalletTransaction["type"], string>;
 
 export default function WalletView() {
+  const t = useT();
+  const format = useFormat();
   const [page, setPage] = useState(1);
 
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
@@ -29,21 +32,21 @@ export default function WalletView() {
 
   return (
     <div className="container-page max-w-3xl py-8">
-      <h1 className="text-2xl font-bold tracking-tight">My wallet</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t("wallet.title")}</h1>
 
       {isError ? (
         <div className="mt-6">
           <EmptyState
             icon={TriangleAlertIcon}
-            title="We couldn't load your wallet"
-            description="Check your connection and try again. If you are signed out, sign in first."
+            title={t("wallet.loadError")}
+            description={t("wallet.loadErrorText")}
             action={
               <div className="flex gap-2">
                 <button onClick={() => refetch()} className="btn btn-secondary">
-                  Try again
+                  {t("error.retry")}
                 </button>
                 <Link href="/login?redirect=/wallet" className="btn btn-primary">
-                  Sign in
+                  {t("nav.signIn")}
                 </Link>
               </div>
             }
@@ -57,32 +60,34 @@ export default function WalletView() {
         </div>
       ) : (
         <>
-          <section className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-6" aria-label="Balance">
+          <section
+            className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-6"
+            aria-label={t("wallet.balanceLabel")}
+          >
             <div className="flex items-center gap-4">
               <span className="flex size-12 items-center justify-center rounded-full bg-primary-50 text-primary-700">
                 <WalletIcon className="size-6" />
               </span>
               <div>
-                <p className="text-sm text-ink-muted">Store wallet balance</p>
-                <p className="text-3xl font-bold tracking-tight">{formatPrice(data.balance)}</p>
+                <p className="text-sm text-ink-muted">{t("wallet.balance")}</p>
+                <p className="text-3xl font-bold tracking-tight">
+                  <bdi>{format.price(data.balance)}</bdi>
+                </p>
               </div>
             </div>
-            <p className="max-w-xs text-sm text-ink-soft">
-              It grows when a return is refunded to your wallet. At checkout you choose whether to use it: it is
-              never used without your choice.
-            </p>
+            <p className="max-w-xs text-sm text-ink-soft">{t("wallet.explain")}</p>
           </section>
 
-          <h2 className="mb-3 mt-8 text-lg font-semibold">History</h2>
+          <h2 className="mb-3 mt-8 text-lg font-semibold">{t("wallet.history")}</h2>
 
           {transactions.length === 0 ? (
             <EmptyState
               icon={WalletIcon}
-              title="No wallet activity yet"
-              description="Your balance grows when a refund is sent to your wallet, and shrinks when you pay with it."
+              title={t("wallet.emptyTitle")}
+              description={t("wallet.emptyText")}
               action={
                 <Link href="/orders" className="btn btn-primary">
-                  View my orders
+                  {t("wallet.viewOrders")}
                 </Link>
               }
             />
@@ -102,9 +107,9 @@ export default function WalletView() {
                         {credit ? <ArrowUpRightIcon className="size-5" /> : <ArrowDownRightIcon className="size-5" />}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">{TYPE_TEXT[transaction.type]}</p>
+                        <p className="text-sm font-medium">{t(TYPE_TEXT[transaction.type])}</p>
                         <p className="text-xs text-ink-muted">
-                          {formatDateTime(transaction.createdAt)}
+                          {format.dateTime(transaction.createdAt)}
                           {transaction.orderId && (
                             <>
                               {" · "}
@@ -112,18 +117,22 @@ export default function WalletView() {
                                 href={`/orders/${transaction.orderId}`}
                                 className="font-medium text-primary-700 hover:underline"
                               >
-                                Order {orderNumber(transaction.orderId)}
+                                {t("wallet.order", { number: orderNumberInText(transaction.orderId) })}
                               </Link>
                             </>
                           )}
                         </p>
                       </div>
-                      <div className="text-right">
+                      <div className="text-end">
                         <p className={`text-sm font-semibold ${credit ? "text-success" : ""}`}>
-                          {credit ? "+" : "-"}
-                          {formatPrice(Math.abs(transaction.amount))}
+                          <bdi>
+                            {credit ? "+" : "-"}
+                            {format.price(Math.abs(transaction.amount))}
+                          </bdi>
                         </p>
-                        <p className="text-xs text-ink-muted">Balance {formatPrice(transaction.balanceAfter)}</p>
+                        <p className="text-xs text-ink-muted">
+                          {t("wallet.balanceAfter", { amount: format.price(transaction.balanceAfter) })}
+                        </p>
                       </div>
                     </li>
                   );

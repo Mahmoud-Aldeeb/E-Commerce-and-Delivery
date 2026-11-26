@@ -6,16 +6,19 @@ import { useMutation } from "@tanstack/react-query";
 import { Loader2Icon, LogOutIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import PasswordInput from "@/components/auth/password-input";
+import { useT } from "@/components/i18n/i18n-provider";
 import { useAuth } from "@/context/auth-context";
-import api, { getErrorMessage } from "@/lib/api";
+import { getErrorMessage } from "@/lib/api";
+import { useSavePhone } from "@/lib/queries/profile";
 import type { User } from "@/types";
 
 function ProfileCard({ user }: { user: User }) {
+  const t = useT();
   // hasPassword is compared with `false` on purpose: a session saved before this field
   // existed has it undefined, and that user must not be told "you have no password"
   const methods: string[] = [];
-  if (user.hasPassword !== false) methods.push("Email and password");
-  if (user.hasGoogle) methods.push("Google");
+  if (user.hasPassword !== false) methods.push(t("account.byEmail"));
+  if (user.hasGoogle) methods.push(t("account.byGoogle"));
 
   return (
     <section className="card flex items-center gap-4 p-5">
@@ -24,7 +27,7 @@ function ProfileCard({ user }: { user: User }) {
       </span>
       <div className="min-w-0">
         <p className="truncate font-semibold">{user.name}</p>
-        <p className="truncate text-sm text-ink-muted">{user.email}</p>
+        <p dir="ltr" className="truncate text-start text-sm text-ink-muted">{user.email}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {methods.map((method) => (
             <span key={method} className="badge bg-gray-100 text-gray-700">
@@ -38,29 +41,17 @@ function ProfileCard({ user }: { user: User }) {
 }
 
 function PhoneForm({ user }: { user: User }) {
-  const { updateUser } = useAuth();
+  const t = useT();
   const [phone, setPhone] = useState(user.phone ?? "");
-
-  const save = useMutation({
-    mutationFn: async (value: string) => {
-      const { data } = await api.patch<{ user: User }>("/auth/me", { phone: value });
-      return data.user;
-    },
-    onSuccess: (saved) => {
-      // Only the phone is merged: the saved user keeps its addresses
-      updateUser({ phone: saved.phone });
-      toast.success("Phone number saved");
-    },
-  });
+  // The same hook as the checkout: it also gives the saved session the new number
+  const save = useSavePhone();
 
   const unchanged = phone.trim() === (user.phone ?? "");
 
   return (
     <section className="card p-5">
-      <h2 className="text-sm font-semibold">Phone number</h2>
-      <p className="mt-1 text-xs text-ink-muted">
-        The courier calls this number. You need it to place an order.
-      </p>
+      <h2 className="text-sm font-semibold">{t("account.phoneTitle")}</h2>
+      <p className="mt-1 text-xs text-ink-muted">{t("account.phoneHint")}</p>
 
       <form
         onSubmit={(event) => {
@@ -71,17 +62,18 @@ function PhoneForm({ user }: { user: User }) {
       >
         <input
           type="tel"
+          dir="ltr"
           className="input flex-1"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           placeholder="+20 101 234 5678"
           autoComplete="tel"
-          aria-label="Phone number"
+          aria-label={t("account.phoneTitle")}
           required
         />
         <button type="submit" disabled={save.isPending || unchanged} className="btn btn-primary">
           {save.isPending && <Loader2Icon className="size-4 animate-spin" />}
-          Save
+          {t("account.save")}
         </button>
       </form>
 
@@ -95,6 +87,7 @@ function PhoneForm({ user }: { user: User }) {
 }
 
 function PasswordCard({ user }: { user: User }) {
+  const t = useT();
   const { setPassword } = useAuth();
   const [password, setPasswordValue] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -104,7 +97,7 @@ function PasswordCard({ user }: { user: User }) {
     onSuccess: () => {
       setPasswordValue("");
       setConfirm("");
-      toast.success("Password added. You can now also sign in with your email.");
+      toast.success(t("account.passwordAdded"));
     },
   });
 
@@ -113,12 +106,10 @@ function PasswordCard({ user }: { user: User }) {
   if (user.hasPassword !== false) {
     return (
       <section className="card p-5">
-        <h2 className="text-sm font-semibold">Password</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          You can sign in with your email and password. To change it, we will email you a link.
-        </p>
+        <h2 className="text-sm font-semibold">{t("account.passwordTitle")}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{t("account.passwordText")}</p>
         <Link href="/forgot-password" className="btn btn-secondary btn-sm mt-3">
-          Change password
+          {t("account.changePassword")}
         </Link>
       </section>
     );
@@ -128,10 +119,8 @@ function PasswordCard({ user }: { user: User }) {
 
   return (
     <section className="card p-5">
-      <h2 className="text-sm font-semibold">Add a password</h2>
-      <p className="mt-1 text-sm text-ink-soft">
-        You sign in with Google. Add a password to also sign in with your email.
-      </p>
+      <h2 className="text-sm font-semibold">{t("account.addPasswordTitle")}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{t("account.addPasswordText")}</p>
 
       <form
         onSubmit={(event) => {
@@ -143,7 +132,7 @@ function PasswordCard({ user }: { user: User }) {
       >
         <div>
           <label htmlFor="account-password" className="field-label">
-            New password
+            {t("auth.newPassword")}
           </label>
           <PasswordInput
             id="account-password"
@@ -156,7 +145,7 @@ function PasswordCard({ user }: { user: User }) {
 
         <div>
           <label htmlFor="account-confirm" className="field-label">
-            Confirm password
+            {t("auth.confirmPassword")}
           </label>
           <PasswordInput
             id="account-confirm"
@@ -165,7 +154,7 @@ function PasswordCard({ user }: { user: User }) {
             autoComplete="new-password"
             minLength={6}
           />
-          {mismatch && <p className="mt-1 text-xs text-danger">The passwords do not match.</p>}
+          {mismatch && <p className="mt-1 text-xs text-danger">{t("auth.mismatch")}</p>}
         </div>
 
         {add.isError && (
@@ -176,7 +165,7 @@ function PasswordCard({ user }: { user: User }) {
 
         <button type="submit" disabled={add.isPending || mismatch} className="btn btn-primary">
           {add.isPending && <Loader2Icon className="size-4 animate-spin" />}
-          Add password
+          {t("account.addPasswordButton")}
         </button>
       </form>
     </section>
@@ -184,6 +173,7 @@ function PasswordCard({ user }: { user: User }) {
 }
 
 export default function AccountView() {
+  const t = useT();
   const { user, logout } = useAuth();
 
   // RequireAuth does not render this page without a user: this only satisfies the types
@@ -191,7 +181,7 @@ export default function AccountView() {
 
   return (
     <div className="container-page max-w-3xl py-8">
-      <h1 className="text-2xl font-bold tracking-tight">My account</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t("nav.myAccount")}</h1>
 
       <div className="mt-6 space-y-6">
         <ProfileCard user={user} />
@@ -201,14 +191,14 @@ export default function AccountView() {
         <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
           <div className="flex gap-4 text-sm font-medium text-primary-700">
             <Link href="/orders" className="hover:text-primary-800">
-              My orders
+              {t("nav.myOrders")}
             </Link>
             <Link href="/addresses" className="hover:text-primary-800">
-              Addresses
+              {t("nav.addresses")}
             </Link>
           </div>
           <button onClick={logout} className="btn btn-secondary btn-sm hover:text-danger">
-            <LogOutIcon className="size-4" /> Sign out
+            <LogOutIcon className="size-4 rtl:rotate-180" /> {t("nav.signOut")}
           </button>
         </section>
       </div>

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import AddressCard from "@/components/address/address-card";
 import AddressFormDialog from "@/components/address/address-form-dialog";
+import { useT } from "@/components/i18n/i18n-provider";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import EmptyState from "@/components/ui/empty-state";
 import {
@@ -16,6 +17,7 @@ import {
 import type { Address } from "@/types";
 
 export default function AddressesView() {
+  const t = useT();
   const { data, isPending, isError, refetch } = useQuery(addressesOptions());
   const saveAddress = useSaveAddress();
   const deleteAddress = useDeleteAddress();
@@ -40,7 +42,7 @@ export default function AddressesView() {
         lng: address.lng,
         isDefault: true,
       },
-      { onSuccess: () => toast.success("Default address updated") },
+      { onSuccess: () => toast.success(t("addresses.defaultUpdated")) },
     );
   }
 
@@ -48,7 +50,7 @@ export default function AddressesView() {
     if (!deleting) return;
     deleteAddress.mutate(deleting.id, {
       onSuccess: () => {
-        toast.success("Address removed");
+        toast.success(t("addresses.removed"));
         setDeleting(null);
       },
     });
@@ -57,7 +59,7 @@ export default function AddressesView() {
   const addButton = (
     <button onClick={() => setEditing("new")} className="btn btn-primary">
       <PlusIcon className="size-4" />
-      Add address
+      {t("addresses.add")}
     </button>
   );
 
@@ -65,8 +67,8 @@ export default function AddressesView() {
     <div className="container-page max-w-3xl py-8">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My addresses</h1>
-          <p className="mt-1 text-sm text-ink-muted">Where should we deliver your orders?</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("addresses.title")}</h1>
+          <p className="mt-1 text-sm text-ink-muted">{t("addresses.subtitle")}</p>
         </div>
         {addresses.length > 0 && addButton}
       </div>
@@ -86,18 +88,18 @@ export default function AddressesView() {
       ) : isError ? (
         <EmptyState
           icon={TriangleAlertIcon}
-          title="We couldn't load your addresses"
+          title={t("addresses.loadError")}
           action={
             <button onClick={() => refetch()} className="btn btn-secondary">
-              Try again
+              {t("error.retry")}
             </button>
           }
         />
       ) : addresses.length === 0 ? (
         <EmptyState
           icon={MapPinIcon}
-          title="No addresses yet"
-          description="Save an address to check out faster."
+          title={t("addresses.none")}
+          description={t("addresses.noneText")}
           action={addButton}
         />
       ) : (
@@ -126,9 +128,9 @@ export default function AddressesView() {
 
       {deleting && (
         <ConfirmDialog
-          title="Delete this address?"
-          description={`"${deleting.label}" will be removed from your account. Your past orders are not affected.`}
-          confirmLabel="Delete"
+          title={t("addresses.deleteTitle")}
+          description={t("addresses.deleteText", { label: deleting.label })}
+          confirmLabel={t("addresses.delete")}
           isPending={deleteAddress.isPending}
           onConfirm={confirmDelete}
           onCancel={() => setDeleting(null)}

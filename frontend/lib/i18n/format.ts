@@ -39,6 +39,7 @@ export function createFormatter(
     dateStyle,
     timeStyle: "short",
   });
+  const clock = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
   // The Arabic percent sign goes with the Hindi digits only
   const percentSign = lang === "ar" && digits === "arab" ? "٪" : "%";
 
@@ -57,6 +58,8 @@ export function createFormatter(
       `${integer.format(value)}${percentSign}`,
     date: (iso: string): string => date.format(new Date(iso)),
     dateTime: (iso: string): string => dateTime.format(new Date(iso)),
+    /** A time of day: "10:30 AM", "10:30 ص" */
+    time: (iso: string): string => clock.format(new Date(iso)),
   };
 }
 

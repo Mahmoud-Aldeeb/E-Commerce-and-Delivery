@@ -78,3 +78,18 @@ export const canCustomerCancel = (
 ): boolean =>
   CUSTOMER_CANCELLABLE_STATUSES.includes(order.status) &&
   !awaitingPayment(order);
+
+// A code inside a sentence keeps its own direction: in an Arabic sentence "#A1B2C3D4" would otherwise
+// jump to the wrong side. Only for sentences: the admin keeps using orderNumber
+export const orderNumberInText = (id: string): string =>
+  `\u2066${orderNumber(id)}\u2069`;
+
+// The key of the dictionary for the name of a payment method (paymentLabel stays for the admin)
+export const paymentKey = (
+  method: string,
+): "orders.payCard" | "orders.payWallet" | "orders.payCash" =>
+  method === "card"
+    ? "orders.payCard"
+    : method === "wallet"
+      ? "orders.payWallet"
+      : "orders.payCash";

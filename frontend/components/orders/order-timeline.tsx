@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CheckIcon,
   ClockIcon,
@@ -6,17 +8,17 @@ import {
   UserCheckIcon,
   XCircleIcon,
 } from "lucide-react";
-import { formatDateTime } from "@/lib/format";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import RefundNotice from "@/components/orders/refund-notice";
 import type { Order } from "@/types";
 
 // "Confirmed" is not here on purpose: the API never sets it
 const STEPS = [
-  { status: "Placed", label: "Order placed", icon: ClockIcon },
-  { status: "Assigned", label: "Courier assigned", icon: UserCheckIcon },
-  { status: "Packed", label: "Packed", icon: PackageIcon },
-  { status: "Out for Delivery", label: "Out for delivery", icon: TruckIcon },
-  { status: "Delivered", label: "Delivered", icon: CheckIcon },
+  { status: "Placed", label: "orders.stepPlaced", icon: ClockIcon },
+  { status: "Assigned", label: "orders.stepAssigned", icon: UserCheckIcon },
+  { status: "Packed", label: "orders.stepPacked", icon: PackageIcon },
+  { status: "Out for Delivery", label: "orders.stepOut", icon: TruckIcon },
+  { status: "Delivered", label: "orders.stepDelivered", icon: CheckIcon },
 ] as const;
 
 // An unknown status (for example "Confirmed") is treated as the first step
@@ -34,6 +36,9 @@ function reachedAt(order: Order, status: string): string | null {
 }
 
 export default function OrderTimeline({ order }: { order: Order }) {
+  const t = useT();
+  const format = useFormat();
+
   if (order.status === "Cancelled") {
     const when = reachedAt(order, "Cancelled");
 
@@ -44,8 +49,8 @@ export default function OrderTimeline({ order }: { order: Order }) {
             <XCircleIcon className="size-5" />
           </span>
           <div>
-            <h2 className="font-semibold">This order was cancelled</h2>
-            {when && <p className="text-sm text-ink-muted">{formatDateTime(when)}</p>}
+            <h2 className="font-semibold">{t("orders.cancelledTitle")}</h2>
+            {when && <p className="text-sm text-ink-muted">{format.dateTime(when)}</p>}
           </div>
         </div>
         <div className="mt-4 empty:hidden">
@@ -59,7 +64,7 @@ export default function OrderTimeline({ order }: { order: Order }) {
 
   return (
     <section className="card p-6">
-      <h2 className="mb-5 text-lg font-semibold">Delivery progress</h2>
+      <h2 className="mb-5 text-lg font-semibold">{t("orders.progress")}</h2>
 
       <ol>
         {STEPS.map((step, index) => {
@@ -87,9 +92,9 @@ export default function OrderTimeline({ order }: { order: Order }) {
 
               <div className="pb-6 last:pb-0">
                 <p className={`text-sm font-semibold ${done ? "text-ink" : "text-ink-muted"}`}>
-                  {step.label}
+                  {t(step.label)}
                 </p>
-                {time && <p className="mt-0.5 text-xs text-ink-muted">{formatDateTime(time)}</p>}
+                {time && <p className="mt-0.5 text-xs text-ink-muted">{format.dateTime(time)}</p>}
               </div>
             </li>
           );

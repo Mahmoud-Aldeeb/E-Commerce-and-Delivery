@@ -7,7 +7,7 @@ import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { ArrowLeftIcon, Loader2Icon } from "lucide-react";
 import toast from "react-hot-toast";
 import PasswordInput from "@/components/auth/password-input";
-import { useLang, useT } from "@/components/i18n/i18n-provider";
+import { useT } from "@/components/i18n/i18n-provider";
 import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import Logo from "@/components/layout/logo";
 import PageLoader from "@/components/ui/page-loader";
@@ -35,7 +35,6 @@ const readRedirect = () =>
 export default function LoginPage() {
   const router = useLocalizedRouter();
   const t = useT();
-  const lang = useLang();
   const { user, login, register, loginWithGoogle } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [form, setForm] = useState({ name: "", email: "", password: "" });

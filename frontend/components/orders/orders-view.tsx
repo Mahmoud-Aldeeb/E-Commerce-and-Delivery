@@ -2,31 +2,31 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
-import { useRouter } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PackageIcon, TriangleAlertIcon } from "lucide-react";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import OrderCard from "@/components/orders/order-card";
 import EmptyState from "@/components/ui/empty-state";
 import Pager from "@/components/ui/pager";
 import { useCart } from "@/context/cart-context";
 import { ordersOptions, type OrderTab } from "@/lib/queries/orders";
 
-const TABS: { key: OrderTab; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "active", label: "Active" },
-  { key: "delivered", label: "Delivered" },
-  { key: "cancelled", label: "Cancelled" },
-];
+// The texts of each tab are keys of the dictionary
+const TABS = {
+  all: { label: "orders.tabAll", emptyTitle: "orders.emptyAllTitle", emptyText: "orders.emptyAllText" },
+  active: { label: "orders.tabActive", emptyTitle: "orders.emptyActiveTitle", emptyText: "orders.emptyActiveText" },
+  delivered: { label: "orders.tabDelivered", emptyTitle: "orders.emptyDeliveredTitle", emptyText: "orders.emptyDeliveredText" },
+  cancelled: { label: "orders.tabCancelled", emptyTitle: "orders.emptyCancelledTitle", emptyText: "orders.emptyCancelledText" },
+} as const satisfies Record<OrderTab, { label: string; emptyTitle: string; emptyText: string }>;
 
-const EMPTY: Record<OrderTab, { title: string; description: string }> = {
-  all: { title: "No orders yet", description: "When you place an order, it will show up here." },
-  active: { title: "No active orders", description: "Orders that are on their way appear here." },
-  delivered: { title: "No delivered orders", description: "Delivered orders will be listed here." },
-  cancelled: { title: "No cancelled orders", description: "Nothing here, which is good news." },
-};
+const TAB_ORDER = ["all", "active", "delivered", "cancelled"] as const satisfies readonly OrderTab[];
 
 export default function OrdersView() {
-  const router = useRouter();
+  const t = useT();
+  const format = useFormat();
+  // The localized router adds "/ar" to the address in the Arabic site
+  const router = useLocalizedRouter();
   const { clearCart } = useCart();
 
   const [tab, setTab] = useState<OrderTab>("all");
@@ -62,21 +62,21 @@ export default function OrdersView() {
 
   return (
     <div className="container-page max-w-3xl py-8">
-      <h1 className="text-2xl font-bold tracking-tight">My orders</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t("nav.myOrders")}</h1>
 
-      <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter orders">
-        {TABS.map((item) => (
+      <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("orders.filterLabel")}>
+        {TAB_ORDER.map((key) => (
           <button
-            key={item.key}
-            onClick={() => changeTab(item.key)}
-            aria-pressed={tab === item.key}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${tab === item.key
-                ? "bg-primary-700 text-white"
-                : "bg-surface text-ink-soft ring-1 ring-line hover:bg-canvas"
+            key={key}
+            onClick={() => changeTab(key)}
+            aria-pressed={tab === key}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${tab === key
+              ? "bg-primary-700 text-white"
+              : "bg-surface text-ink-soft ring-1 ring-line hover:bg-canvas"
               }`}
           >
-            {item.label}
-            {data && <span className="ml-1.5 opacity-70">{data.counts[item.key]}</span>}
+            {t(TABS[key].label)}
+            {data && <span className="ms-1.5 opacity-70">{format.number(data.counts[key])}</span>}
           </button>
         ))}
       </div>
@@ -95,32 +95,32 @@ export default function OrdersView() {
         ) : isError ? (
           <EmptyState
             icon={TriangleAlertIcon}
-            title="We couldn't load your orders"
+            title={t("orders.loadError")}
             action={
               <button onClick={() => refetch()} className="btn btn-secondary">
-                Try again
+                {t("error.retry")}
               </button>
             }
           />
         ) : pastLastPage ? (
           <EmptyState
             icon={PackageIcon}
-            title="There is nothing on this page"
+            title={t("orders.pastLast")}
             action={
               <button onClick={() => setPage(1)} className="btn btn-secondary">
-                Go to the first page
+                {t("orders.firstPage")}
               </button>
             }
           />
         ) : orders.length === 0 ? (
           <EmptyState
             icon={PackageIcon}
-            title={EMPTY[tab].title}
-            description={EMPTY[tab].description}
+            title={t(TABS[tab].emptyTitle)}
+            description={t(TABS[tab].emptyText)}
             action={
               tab === "all" ? (
                 <Link href="/products" className="btn btn-primary">
-                  Start shopping
+                  {t("orders.startShopping")}
                 </Link>
               ) : undefined
             }

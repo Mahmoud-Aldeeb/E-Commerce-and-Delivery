@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2Icon, RepeatIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { useReorder } from "@/lib/queries/reorder";
 import type { Order } from "@/types";
 
@@ -11,6 +12,7 @@ export default function ReorderButton({
   order: Order;
   className?: string;
 }) {
+  const t = useT();
   const reorder = useReorder();
 
   return (
@@ -24,7 +26,7 @@ export default function ReorderButton({
       ) : (
         <RepeatIcon className="size-4" />
       )}
-      Order again
+      {t("orders.orderAgain")}
     </button>
   );
 }

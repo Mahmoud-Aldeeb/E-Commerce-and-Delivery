@@ -1,11 +1,14 @@
-// app/(shop)/(account)/orders/[id]/page.tsx
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import OrderTrackingView from "@/components/orders/order-tracking-view";
 import PageLoader from "@/components/ui/page-loader";
+import { getI18n } from "@/lib/i18n/server";
 
 // Private page: keep it out of search engines
-export const metadata: Metadata = { title: "Track your order", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("accountPages.track"), robots: { index: false } };
+}
 
 export const instant = false;
 

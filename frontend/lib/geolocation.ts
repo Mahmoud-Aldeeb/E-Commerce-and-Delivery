@@ -1,3 +1,5 @@
+import { translateApiError } from "@/lib/i18n/api-errors";
+
 export interface Coordinates {
   lat: number;
   lng: number;
@@ -11,10 +13,13 @@ const MESSAGES: Record<number, string> = {
 };
 
 // One attempt only. Retrying after a refusal cannot work, and the user can press the button again.
+// The messages are shown to the user: they go through the same translation as the API messages
 export function getCurrentLocation(): Promise<Coordinates> {
   return new Promise((resolve, reject) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      reject(new Error("Your browser does not support location."));
+      reject(
+        new Error(translateApiError("Your browser does not support location.")),
+      );
       return;
     }
 
@@ -26,7 +31,11 @@ export function getCurrentLocation(): Promise<Coordinates> {
         }),
       (error) =>
         reject(
-          new Error(MESSAGES[error.code] ?? "Could not get your location."),
+          new Error(
+            translateApiError(
+              MESSAGES[error.code] ?? "Could not get your location.",
+            ),
+          ),
         ),
       { enableHighAccuracy: false, timeout: 15_000, maximumAge: 60_000 },
     );

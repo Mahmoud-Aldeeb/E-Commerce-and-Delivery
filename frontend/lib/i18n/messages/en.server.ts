@@ -130,4 +130,12 @@ export const enServer = {
     forgot: "Forgot password",
     reset: "Reset password",
   },
+  accountPages: {
+    account: "My account",
+    addresses: "My addresses",
+    wallet: "My wallet",
+    favorites: "My favorites",
+    orders: "My orders",
+    track: "Track your order",
+  },
 } as const;

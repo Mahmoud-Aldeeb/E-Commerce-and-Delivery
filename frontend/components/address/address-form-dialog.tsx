@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckIcon, Loader2Icon, MapPinIcon } from "lucide-react";
 import toast from "react-hot-toast";
+import { useT } from "@/components/i18n/i18n-provider";
 import Modal from "@/components/ui/modal";
 import { getCurrentLocation, type Coordinates } from "@/lib/geolocation";
 import { useSaveAddress } from "@/lib/queries/addresses";
@@ -28,24 +29,24 @@ interface FormState {
 
 type FieldName = "label" | "address" | "city" | "state" | "zip";
 type FieldErrors = Partial<Record<FieldName | "location", string>>;
+type T = ReturnType<typeof useT>;
 
-const LABEL_SUGGESTIONS = ["Home", "Work", "Other"];
-
+// The texts are keys of the dictionary: the form shows them in the language of the page
 const FIELDS = [
-  { name: "address", label: "Street address", autoComplete: "street-address", placeholder: "12 Tahrir St, Apt 4", wide: true },
-  { name: "city", label: "City", autoComplete: "address-level2", placeholder: "", wide: false },
-  { name: "state", label: "State / Governorate", autoComplete: "address-level1", placeholder: "", wide: false },
-  { name: "zip", label: "ZIP / Postal code", autoComplete: "postal-code", placeholder: "", wide: false },
+  { name: "address", labelKey: "addresses.street", placeholderKey: "addresses.streetPlaceholder", autoComplete: "street-address", wide: true },
+  { name: "city", labelKey: "addresses.city", placeholderKey: null, autoComplete: "address-level2", wide: false },
+  { name: "state", labelKey: "addresses.state", placeholderKey: null, autoComplete: "address-level1", wide: false },
+  { name: "zip", labelKey: "addresses.zip", placeholderKey: null, autoComplete: "postal-code", wide: false },
 ] as const;
 
-function validate(values: Omit<FormState, "isDefault">, coords: Coordinates | null): FieldErrors {
+function validate(values: Omit<FormState, "isDefault">, coords: Coordinates | null, t: T): FieldErrors {
   const errors: FieldErrors = {};
-  if (!values.label) errors.label = "Give this address a name, like Home or Work.";
-  if (!values.address) errors.address = "Enter the street address.";
-  if (!values.city) errors.city = "Enter the city.";
-  if (!values.state) errors.state = "Enter the state or governorate.";
-  if (!values.zip) errors.zip = "Enter the postal code.";
-  if (!coords) errors.location = "Add your location so the courier can find you.";
+  if (!values.label) errors.label = t("addresses.errLabel");
+  if (!values.address) errors.address = t("addresses.errStreet");
+  if (!values.city) errors.city = t("addresses.errCity");
+  if (!values.state) errors.state = t("addresses.errState");
+  if (!values.zip) errors.zip = t("addresses.errZip");
+  if (!coords) errors.location = t("addresses.errLocation");
   return errors;
 }
 
@@ -55,6 +56,7 @@ export default function AddressFormDialog({
   onClose,
   onSaved,
 }: AddressFormDialogProps) {
+  const t = useT();
   const save = useSaveAddress();
 
   const [form, setForm] = useState<FormState>({
@@ -72,6 +74,9 @@ export default function AddressFormDialog({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [locating, setLocating] = useState(false);
 
+  // The quick names are written in the language of the page: the label is the customer's own text
+  const labelSuggestions = [t("addresses.home"), t("addresses.work"), t("addresses.other")];
+
   const setField = (name: FieldName, value: string) => {
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
@@ -83,7 +88,7 @@ export default function AddressFormDialog({
     try {
       setCoords(await getCurrentLocation());
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not get your location.";
+      const message = error instanceof Error ? error.message : t("addresses.locationFailed");
       setErrors((current) => ({ ...current, location: message }));
     } finally {
       setLocating(false);
@@ -100,7 +105,7 @@ export default function AddressFormDialog({
       state: form.state.trim(),
       zip: form.zip.trim(),
     };
-    const found = validate(values, coords);
+    const found = validate(values, coords, t);
     setErrors(found);
     if (Object.keys(found).length > 0 || !coords) return;
 
@@ -115,7 +120,7 @@ export default function AddressFormDialog({
       },
       {
         onSuccess: (addresses) => {
-          toast.success(address ? "Address updated" : "Address saved");
+          toast.success(address ? t("addresses.updated") : t("addresses.saved"));
           onSaved?.(addresses);
           onClose();
         },
@@ -126,19 +131,19 @@ export default function AddressFormDialog({
   const showDefaultOption = !address?.isDefault && (address || hasAddresses);
 
   return (
-    <Modal title={address ? "Edit address" : "Add a new address"} onClose={onClose}>
+    <Modal title={address ? t("addresses.editTitle") : t("addresses.newTitle")} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Label with quick suggestions */}
         <div>
           <label htmlFor="address-label" className="field-label">
-            Name this address
+            {t("addresses.nameLabel")}
           </label>
           <input
             id="address-label"
             className={`input ${errors.label ? "input-error" : ""}`}
             value={form.label}
             onChange={(event) => setField("label", event.target.value)}
-            placeholder="Home, Work..."
+            placeholder={t("addresses.namePlaceholder")}
             aria-invalid={Boolean(errors.label)}
             aria-describedby={errors.label ? "address-label-error" : undefined}
             autoFocus
@@ -149,7 +154,7 @@ export default function AddressFormDialog({
             </p>
           )}
           <div className="mt-2 flex gap-2">
-            {LABEL_SUGGESTIONS.map((suggestion) => (
+            {labelSuggestions.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"
@@ -169,7 +174,7 @@ export default function AddressFormDialog({
           {FIELDS.map((field) => (
             <div key={field.name} className={field.wide ? "col-span-2" : ""}>
               <label htmlFor={`address-${field.name}`} className="field-label">
-                {field.label}
+                {t(field.labelKey)}
               </label>
               <input
                 id={`address-${field.name}`}
@@ -177,7 +182,7 @@ export default function AddressFormDialog({
                 value={form[field.name]}
                 onChange={(event) => setField(field.name, event.target.value)}
                 autoComplete={field.autoComplete}
-                placeholder={field.placeholder}
+                placeholder={field.placeholderKey ? t(field.placeholderKey) : undefined}
                 aria-invalid={Boolean(errors[field.name])}
                 aria-describedby={errors[field.name] ? `address-${field.name}-error` : undefined}
               />
@@ -201,12 +206,15 @@ export default function AddressFormDialog({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">
-                {coords ? "Location saved" : "Location needed"}
+                {coords ? t("addresses.locationSaved") : t("addresses.locationNeeded")}
               </p>
               <p className="mt-0.5 text-xs text-ink-muted">
-                {coords
-                  ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`
-                  : "The courier uses it to find you, and you can follow the delivery on the map."}
+                {coords ? (
+                  // The numbers keep their own direction inside an Arabic page
+                  <bdi>{`${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`}</bdi>
+                ) : (
+                  t("addresses.locationHint")
+                )}
               </p>
             </div>
             <button
@@ -216,7 +224,7 @@ export default function AddressFormDialog({
               className={`btn btn-sm shrink-0 ${coords ? "btn-secondary" : "btn-primary"}`}
             >
               {locating && <Loader2Icon className="size-3.5 animate-spin" />}
-              {coords ? "Update" : "Use my location"}
+              {coords ? t("addresses.update") : t("addresses.useMyLocation")}
             </button>
           </div>
           {errors.location && (
@@ -237,21 +245,23 @@ export default function AddressFormDialog({
               }
               className="size-4 accent-primary-700"
             />
-            Use as my default address
+            {t("addresses.useAsDefault")}
           </label>
         )}
         {!address && !hasAddresses && (
-          <p className="text-xs text-ink-muted">
-            This will be your default address, since it is the first one.
-          </p>
+          <p className="text-xs text-ink-muted">{t("addresses.firstIsDefault")}</p>
         )}
 
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn btn-secondary">
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" disabled={save.isPending} className="btn btn-primary">
-            {save.isPending ? "Saving..." : address ? "Save changes" : "Save address"}
+            {save.isPending
+              ? t("addresses.saving")
+              : address
+                ? t("addresses.saveChanges")
+                : t("addresses.saveAddress")}
           </button>
         </div>
       </form>

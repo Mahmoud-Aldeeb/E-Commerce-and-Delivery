@@ -1,5 +1,8 @@
+"use client";
+
 import { ClockIcon } from "lucide-react";
-import { formatClock, formatEtaRange } from "@/lib/eta";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
+import { formatEtaRange } from "@/lib/eta";
 import type { DeliveryEta } from "@/types";
 
 function EtaShell({ title, children }: { title: string; children: React.ReactNode }) {
@@ -17,30 +20,30 @@ function EtaShell({ title, children }: { title: string; children: React.ReactNod
 }
 
 export default function EtaCard({ eta }: { eta: DeliveryEta | null }) {
+  const t = useT();
+  const format = useFormat();
+
   if (!eta) {
     return (
-      <EtaShell title="Your courier is on the way">
-        <p>The arrival time appears as soon as the courier shares their location.</p>
+      <EtaShell title={t("eta.onTheWay")}>
+        <p>{t("eta.noLocation")}</p>
       </EtaShell>
     );
   }
 
   if (eta.minutes === 0) {
     return (
-      <EtaShell title="Your courier is about to arrive">
-        <p>Have your delivery code ready.</p>
+      <EtaShell title={t("eta.aboutToArrive")}>
+        <p>{t("eta.haveCode")}</p>
       </EtaShell>
     );
   }
 
   return (
-    <EtaShell title={`Arriving in about ${formatEtaRange(eta)}`}>
-      <p>
-        Estimated from the live location of your courier, {eta.distanceKm} km away in a straight
-        line. Roads and traffic can change it.
-      </p>
+    <EtaShell title={t("eta.arriving", { time: formatEtaRange(eta, t, format) })}>
+      <p>{t("eta.estimate", { km: format.number(eta.distanceKm) })}</p>
       <p className="mt-1 text-xs text-ink-muted">
-        Location updated at {formatClock(eta.locationUpdatedAt)}
+        {t("eta.updatedAt", { time: format.time(eta.locationUpdatedAt) })}
       </p>
     </EtaShell>
   );
