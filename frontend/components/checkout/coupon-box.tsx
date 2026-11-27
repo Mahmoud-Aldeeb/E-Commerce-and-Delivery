@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { CheckIcon, Loader2Icon, TagIcon, XIcon } from "lucide-react";
-import { formatPrice } from "@/lib/format";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import type { CheckoutCoupon } from "@/lib/queries/coupons";
 
 export default function CouponBox({ coupon }: { coupon: CheckoutCoupon }) {
+  const t = useT();
+  const format = useFormat();
   const [text, setText] = useState("");
 
   const isChecking = coupon.status === "checking";
@@ -21,9 +23,11 @@ export default function CouponBox({ coupon }: { coupon: CheckoutCoupon }) {
           ) : (
             <CheckIcon className="size-4 shrink-0 text-success" />
           )}
-          <span className="truncate font-medium">{coupon.code}</span>
+          <bdi className="truncate font-medium">{coupon.code}</bdi>
           {!isChecking && (
-            <span className="shrink-0 text-ink-soft">-{formatPrice(coupon.discount)}</span>
+            <span className="shrink-0 text-ink-soft">
+              <bdi>-{format.price(coupon.discount)}</bdi>
+            </span>
           )}
         </span>
         <button
@@ -32,7 +36,7 @@ export default function CouponBox({ coupon }: { coupon: CheckoutCoupon }) {
             coupon.remove();
             setText("");
           }}
-          aria-label={`Remove the coupon ${coupon.code}`}
+          aria-label={t("checkout.couponRemoveAria", { code: coupon.code })}
           className="shrink-0 rounded p-1 text-ink-muted transition-colors hover:text-danger"
         >
           <XIcon className="size-4" />
@@ -50,22 +54,23 @@ export default function CouponBox({ coupon }: { coupon: CheckoutCoupon }) {
       }}
     >
       <label htmlFor="coupon-code" className="field-label flex items-center gap-1.5">
-        <TagIcon className="size-3.5" /> Coupon code
+        <TagIcon className="size-3.5" /> {t("checkout.couponLabel")}
       </label>
       <div className="flex gap-2">
         <input
           id="coupon-code"
+          dir="ltr"
           className={`input min-w-0 flex-1 uppercase ${hasError ? "input-error" : ""}`}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Enter a code"
+          placeholder={t("checkout.couponPlaceholder")}
           autoComplete="off"
           maxLength={32}
           aria-invalid={hasError}
           aria-describedby={hasError ? "coupon-code-error" : undefined}
         />
         <button type="submit" disabled={!text.trim()} className="btn btn-secondary">
-          Apply
+          {t("filters.apply")}
         </button>
       </div>
 
@@ -83,7 +88,7 @@ export default function CouponBox({ coupon }: { coupon: CheckoutCoupon }) {
           }}
           className="mt-1 text-xs font-medium text-primary-700 hover:underline"
         >
-          Remove the coupon
+          {t("checkout.couponRemove")}
         </button>
       )}
     </form>

@@ -137,5 +137,6 @@ export const enServer = {
     favorites: "My favorites",
     orders: "My orders",
     track: "Track your order",
+    checkout: "Checkout",
   },
 } as const;

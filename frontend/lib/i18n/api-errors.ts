@@ -97,6 +97,17 @@ const AR: Record<string, string> = {
   "Enter your InstaPay address (like name@instapay) or the mobile number linked to it":
     "أدخل عنوان إنستاباي (مثل name@instapay) أو رقم الموبايل المرتبط به",
 
+  // Coupons (server-nest/src/coupons/coupon-rules.ts) and the checkout
+  "This code is not valid": "هذا الكود غير صالح",
+  "This code is not valid yet": "هذا الكود غير صالح بعد",
+  "This code has expired": "انتهت صلاحية هذا الكود",
+  "This code has reached its usage limit": "وصل هذا الكود إلى حد الاستخدام",
+  "You have already used this code": "لقد استخدمت هذا الكود من قبل",
+  "This code does not give a discount on this order":
+    "هذا الكود لا يعطي خصمًا على هذا الطلب",
+  "We could not check this code. Try again.":
+    "تعذّر التحقق من هذا الكود. حاول مرة أخرى.",
+
   // The courier portal
   "Delivery not found": "التوصيل غير موجود",
   "Delivery not found or not active": "التوصيل غير موجود أو غير نشط",
@@ -107,6 +118,27 @@ const AR: Record<string, string> = {
   "Access is deactivated.": "تم إيقاف الوصول.",
 };
 
+// The messages that carry a name or a number: they are found by their shape.
+// The name stays as the API wrote it (the English name of the product)
+const PATTERNS: [RegExp, (match: RegExpMatchArray) => string][] = [
+  [
+    /^This code needs an order of at least \$(.+)$/,
+    (m) => `هذا الكود يتطلب طلبًا لا يقل عن $${m[1]}`,
+  ],
+  [/^Only (\d+) left of "(.+)"$/, (m) => `متبقي ${m[1]} فقط من «${m[2]}»`],
+  [/^"(.+)" was just sold out$/, (m) => `نفد «${m[1]}» للتو`],
+  [/^Choose the options of "(.+)"$/, (m) => `اختر خيارات «${m[1]}»`],
+  [
+    /^The options of "(.+)" changed\. Please add it to your cart again$/,
+    (m) => `تغيّرت خيارات «${m[1]}». أضفه إلى سلتك مرة أخرى`,
+  ],
+  [
+    /^Only (\d+) of "(.+)" can still be returned$/,
+    (m) => `يمكن إرجاع ${m[1]} فقط من «${m[2]}»`,
+  ],
+  [/^"(.+)" is already being returned$/, (m) => `«${m[1]}» قيد الإرجاع بالفعل`],
+];
+
 // Not a hook: the errors are built inside event handlers, where the language is the one of <html lang>
 export function translateApiError(message: string): string {
   if (
@@ -115,5 +147,11 @@ export function translateApiError(message: string): string {
   ) {
     return message;
   }
-  return AR[message] ?? message;
+  const known = AR[message];
+  if (known) return known;
+  for (const [pattern, translate] of PATTERNS) {
+    const match = pattern.exec(message);
+    if (match) return translate(match);
+  }
+  return message;
 }

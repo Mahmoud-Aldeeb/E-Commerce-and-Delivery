@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { CheckIcon, ChevronLeftIcon, Loader2Icon } from "lucide-react";
 import { PAYMENT_METHODS, type PaymentMethod } from "@/components/checkout/payment-methods";
 import type { Step } from "@/components/checkout/step-indicator";
+import { useFormat, useLang, useT } from "@/components/i18n/i18n-provider";
 import { keyOf, lineImage, variantLabel } from "@/lib/cart-line";
-import { formatAddress, formatPrice } from "@/lib/format";
+import { formatAddress } from "@/lib/format";
+import { optionLabel, productName } from "@/lib/i18n/content";
 import type { calculateTotals } from "@/lib/pricing";
 import type { Address, CartItem } from "@/types";
 
@@ -41,27 +45,35 @@ export default function ReviewStep({
   onBack,
   onPlaceOrder,
 }: ReviewStepProps) {
+  const t = useT();
+  const lang = useLang();
+  const format = useFormat();
   const method = PAYMENT_METHODS.find((item) => item.value === paymentMethod);
+  const methodText = method ? t(method.label) : "";
   const isCard = paymentMethod === "card" && !coversAll;
 
   const paymentText = coversAll
-    ? `Store wallet (${formatPrice(walletAmount)})`
+    ? t("checkout.walletPaid", { amount: format.price(walletAmount) })
     : walletAmount > 0
-      ? `Store wallet ${formatPrice(walletAmount)} + ${method?.label} ${formatPrice(toPay)}`
-      : method?.label;
+      ? t("checkout.paySplit", {
+        wallet: format.price(walletAmount),
+        method: methodText,
+        rest: format.price(toPay),
+      })
+      : methodText;
 
   return (
     <section className="card animate-fade-in p-6">
       <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold">
-        <CheckIcon className="size-5 text-primary-700" /> Review your order
+        <CheckIcon className="size-5 text-primary-700" /> {t("checkout.reviewTitle")}
       </h2>
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2">
         <div className="rounded-card bg-canvas p-4">
           <div className="mb-1 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Deliver to</h3>
+            <h3 className="text-sm font-semibold">{t("checkout.deliverTo")}</h3>
             <button onClick={() => onEdit("address")} className="text-xs font-medium text-primary-700 hover:underline">
-              Change
+              {t("checkout.change")}
             </button>
           </div>
           <p className="text-sm text-ink-soft">
@@ -73,9 +85,9 @@ export default function ReviewStep({
 
         <div className="rounded-card bg-canvas p-4">
           <div className="mb-1 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Payment</h3>
+            <h3 className="text-sm font-semibold">{t("checkout.paymentLabel")}</h3>
             <button onClick={() => onEdit("payment")} className="text-xs font-medium text-primary-700 hover:underline">
-              Change
+              {t("checkout.change")}
             </button>
           </div>
           <p className="text-sm text-ink-soft">{paymentText}</p>
@@ -83,34 +95,39 @@ export default function ReviewStep({
       </div>
 
       <ul className="mb-6 divide-y divide-line">
-        {items.map((item) => (
-          // The same shirt in M and in L are two lines: the key tells them apart
-          <li key={keyOf(item)} className="flex items-center gap-3 py-3">
-            <Image
-              src={lineImage(item)}
-              alt={item.product.name}
-              width={48}
-              height={48}
-              className="size-12 shrink-0 rounded-control bg-canvas object-cover"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-1 text-sm font-medium">{item.product.name}</p>
-              {item.variant && <p className="text-xs text-ink-soft">{variantLabel(item.variant)}</p>}
-              <p className="text-xs text-ink-muted">
-                {item.quantity} × {formatPrice(item.product.price)}
-              </p>
-            </div>
-            <span className="text-sm font-semibold">
-              {formatPrice(item.product.price * item.quantity)}
-            </span>
-          </li>
-        ))}
+        {items.map((item) => {
+          const name = productName(lang, item.product);
+
+          return (
+            // The same shirt in M and in L are two lines: the key tells them apart
+            <li key={keyOf(item)} className="flex items-center gap-3 py-3">
+              <Image
+                src={lineImage(item)}
+                alt={name}
+                width={48}
+                height={48}
+                className="size-12 shrink-0 rounded-control bg-canvas object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-1 text-sm font-medium">{name}</p>
+                {item.variant && (
+                  <p className="text-xs text-ink-soft">{optionLabel(variantLabel(item.variant), lang)}</p>
+                )}
+                <p className="text-xs text-ink-muted">
+                  <bdi>
+                    {format.number(item.quantity)} × {format.price(item.product.price)}
+                  </bdi>
+                </p>
+              </div>
+              <span className="text-sm font-semibold">
+                <bdi>{format.price(item.product.price * item.quantity)}</bdi>
+              </span>
+            </li>
+          );
+        })}
       </ul>
 
-      <p className="mb-4 text-xs text-ink-muted">
-        When your order arrives, the courier will ask you for a one-time code. You will find it
-        in your order details.
-      </p>
+      <p className="mb-4 text-xs text-ink-muted">{t("checkout.otpNote")}</p>
       {disabledReason && (
         <p role="status" className="mb-3 text-sm text-ink-soft">
           {disabledReason}
@@ -118,7 +135,7 @@ export default function ReviewStep({
       )}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
         <button onClick={onBack} disabled={busy} className="btn btn-secondary">
-          <ChevronLeftIcon className="size-4" /> Back
+          <ChevronLeftIcon className="size-4 rtl:rotate-180" /> {t("checkout.back")}
         </button>
         <button
           onClick={onPlaceOrder}
@@ -128,11 +145,11 @@ export default function ReviewStep({
           {busy && <Loader2Icon className="size-4 animate-spin" />}
           {busy
             ? isCard
-              ? "Taking you to payment..."
-              : "Placing your order..."
+              ? t("checkout.taking")
+              : t("checkout.placing")
             : coversAll
-              ? "Place order · paid from your wallet"
-              : `Place order · ${formatPrice(walletAmount > 0 ? toPay : totals.total)}`}
+              ? t("checkout.placeWallet")
+              : t("checkout.place", { amount: format.price(walletAmount > 0 ? toPay : totals.total) })}
         </button>
       </div>
     </section>

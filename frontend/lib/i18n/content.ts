@@ -82,3 +82,7 @@ export function categoryName(
   );
   return localized(lang, found?.name ?? key, found?.nameAr);
 }
+
+// A piece of text that must keep its own direction inside a sentence of the other direction:
+// a phone number with spaces would otherwise come out with its groups in the wrong order in an Arabic sentence
+export const isolate = (text: string): string => `\u2066${text}\u2069`;

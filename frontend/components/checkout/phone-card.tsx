@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { PhoneIcon } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 import { useAuth } from "@/context/auth-context";
 import { getErrorMessage } from "@/lib/api";
+import { isolate } from "@/lib/i18n/content";
 import { useSavePhone } from "@/lib/queries/profile";
 
 // The same rule as the API (UpdateProfileDto): the server has the last word
 const PHONE_PATTERN = /^\+?[0-9][0-9\s\-()]{5,18}[0-9]$/;
 
 export default function PhoneCard() {
+  const t = useT();
   const { user } = useAuth();
   const save = useSavePhone();
   const [editing, setEditing] = useState(false);
@@ -25,7 +28,7 @@ export default function PhoneCard() {
 
     const trimmed = value.trim();
     if (!PHONE_PATTERN.test(trimmed)) {
-      setError("Enter a valid phone number, for example +20 101 234 5678.");
+      setError(t("checkout.phoneError", { example: isolate("+20 101 234 5678") }));
       return;
     }
 
@@ -41,8 +44,8 @@ export default function PhoneCard() {
             <PhoneIcon className="size-4" />
           </span>
           <div>
-            <p className="text-sm font-medium">Contact phone</p>
-            <p className="text-sm text-ink-soft">{phone}</p>
+            <p className="text-sm font-medium">{t("checkout.phoneTitle")}</p>
+            <p dir="ltr" className="text-start text-sm text-ink-soft">{phone}</p>
           </div>
         </div>
         <button
@@ -53,7 +56,7 @@ export default function PhoneCard() {
           }}
           className="text-sm font-medium text-primary-700 hover:underline"
         >
-          Change
+          {t("checkout.change")}
         </button>
       </div>
     );
@@ -64,14 +67,13 @@ export default function PhoneCard() {
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-card border border-line bg-canvas p-4">
       <label htmlFor="contact-phone" className="field-label">
-        Contact phone
+        {t("checkout.phoneTitle")}
       </label>
-      <p className="mb-2 text-xs text-ink-muted">
-        The courier calls this number when your order is on its way.
-      </p>
+      <p className="mb-2 text-xs text-ink-muted">{t("checkout.phoneHint")}</p>
       <input
         id="contact-phone"
         type="tel"
+        dir="ltr"
         inputMode="tel"
         autoComplete="tel"
         value={value}
@@ -102,11 +104,11 @@ export default function PhoneCard() {
             }}
             className="btn btn-secondary btn-sm"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         )}
         <button type="submit" disabled={save.isPending} className="btn btn-primary btn-sm">
-          {save.isPending ? "Saving..." : "Save number"}
+          {save.isPending ? t("addresses.saving") : t("checkout.phoneSave")}
         </button>
       </div>
     </form>

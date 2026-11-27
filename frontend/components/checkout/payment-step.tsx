@@ -1,6 +1,8 @@
+"use client";
+
 import { ChevronLeftIcon, ChevronRightIcon, CreditCardIcon, WalletIcon } from "lucide-react";
 import { PAYMENT_METHODS, type PaymentMethod } from "@/components/checkout/payment-methods";
-import { formatPrice } from "@/lib/format";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import { MIN_CARD_PAYMENT, type PaymentSplit } from "@/lib/payment";
 
 interface PaymentStepProps {
@@ -32,21 +34,26 @@ export default function PaymentStep({
   onBack,
   onContinue,
 }: PaymentStepProps) {
+  const t = useT();
+  const format = useFormat();
   const { walletAmount, remaining, coversAll } = split;
   const enough = Math.round(walletBalance * 100) >= Math.round(total * 100);
 
   const walletHint = useWallet
     ? coversAll
-      ? "Your wallet pays the whole order. Nothing is left to pay."
-      : `Your wallet pays ${formatPrice(walletAmount)}. Choose below how to pay the other ${formatPrice(remaining)}.`
+      ? t("checkout.walletPaysAll")
+      : t("checkout.walletPaysPart", {
+        wallet: format.price(walletAmount),
+        rest: format.price(remaining),
+      })
     : enough
-      ? "Enough to pay this whole order."
-      : "It pays a part of this order, and you pay the rest.";
+      ? t("checkout.walletEnough")
+      : t("checkout.walletPartial");
 
   return (
     <section className="card animate-fade-in p-6">
       <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-        <CreditCardIcon className="size-5 text-primary-700" /> Payment method
+        <CreditCardIcon className="size-5 text-primary-700" /> {t("checkout.paymentTitle")}
       </h2>
 
       {/* The wallet is offered only when it holds something, and it is always the customer's choice */}
@@ -64,7 +71,7 @@ export default function PaymentStep({
           <WalletIcon className="mt-0.5 size-5 shrink-0 text-primary-700" />
           <span>
             <span className="block text-sm font-semibold">
-              Use my wallet balance ({formatPrice(walletBalance)})
+              {t("checkout.useWallet", { amount: format.price(walletBalance) })}
             </span>
             <span className="mt-0.5 block text-xs text-ink-soft">{walletHint}</span>
           </span>
@@ -72,14 +79,17 @@ export default function PaymentStep({
       )}
 
       <fieldset disabled={coversAll} className={coversAll ? "opacity-60" : ""}>
-        <legend className="sr-only">Choose how to pay</legend>
+        <legend className="sr-only">{t("checkout.chooseHow")}</legend>
         <div className="space-y-3">
           {PAYMENT_METHODS.map((method) => {
             const tooSmall = method.value === "card" && cardTooSmall;
             const selected = !coversAll && method.value === value;
             const description = tooSmall
-              ? `The rest (${formatPrice(remaining)}) is too small for a card: a card payment must be ${formatPrice(MIN_CARD_PAYMENT)} or more. Pay it in cash, or turn the wallet off.`
-              : method.description;
+              ? t("checkout.cardTooSmall", {
+                rest: format.price(remaining),
+                min: format.price(MIN_CARD_PAYMENT),
+              })
+              : t(method.description);
 
             return (
               <label
@@ -98,7 +108,7 @@ export default function PaymentStep({
                 />
                 <method.icon className="mt-0.5 size-5 shrink-0 text-primary-700" />
                 <span>
-                  <span className="block text-sm font-semibold">{method.label}</span>
+                  <span className="block text-sm font-semibold">{t(method.label)}</span>
                   <span className="mt-0.5 block text-xs text-ink-soft">{description}</span>
                 </span>
               </label>
@@ -107,18 +117,14 @@ export default function PaymentStep({
         </div>
       </fieldset>
 
-      {coversAll && (
-        <p className="mt-3 text-xs text-ink-muted">
-          Nothing is left to pay, so you do not need a payment method.
-        </p>
-      )}
+      {coversAll && <p className="mt-3 text-xs text-ink-muted">{t("checkout.nothingLeft")}</p>}
 
       <div className="mt-6 flex justify-between gap-3">
         <button onClick={onBack} className="btn btn-secondary">
-          <ChevronLeftIcon className="size-4" /> Back
+          <ChevronLeftIcon className="size-4 rtl:rotate-180" /> {t("checkout.back")}
         </button>
         <button onClick={onContinue} className="btn btn-primary btn-lg">
-          Review order <ChevronRightIcon className="size-4" />
+          {t("checkout.toReview")} <ChevronRightIcon className="size-4 rtl:rotate-180" />
         </button>
       </div>
     </section>

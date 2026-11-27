@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
-import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, ShoppingBagIcon } from "lucide-react";
 import toast from "react-hot-toast";
@@ -13,6 +12,8 @@ import PaymentStep from "@/components/checkout/payment-step";
 import type { PaymentMethod } from "@/components/checkout/payment-methods";
 import ReviewStep from "@/components/checkout/review-step";
 import StepIndicator, { type Step } from "@/components/checkout/step-indicator";
+import { useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import EmptyState from "@/components/ui/empty-state";
 import PageLoader from "@/components/ui/page-loader";
 import { useCart } from "@/context/cart-context";
@@ -33,7 +34,9 @@ interface PlaceOrderResponse {
 }
 
 export default function CheckoutView() {
-  const router = useRouter();
+  const t = useT();
+  // The localized router sends the customer to "/ar/orders/<id>" in the Arabic site
+  const router = useLocalizedRouter();
   const queryClient = useQueryClient();
   const {
     items,
@@ -93,9 +96,9 @@ export default function CheckoutView() {
   // the customer would pay a different amount than the one on the screen
   const orderBlockedReason =
     coupon.status === "checking"
-      ? "Checking your coupon..."
+      ? t("checkout.checkingCoupon")
       : coupon.status === "error"
-        ? "Fix or remove the coupon to place your order."
+        ? t("checkout.fixCoupon")
         : null;
 
   const placeOrder = useMutation({
@@ -158,7 +161,7 @@ export default function CheckoutView() {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: walletKeys.all });
-      toast.success("Order placed!");
+      toast.success(t("checkout.placed"));
       router.replace(`/orders/${data.order.id}`);
     },
     onError: (error) => {
@@ -190,11 +193,11 @@ export default function CheckoutView() {
       <div className="container-page max-w-2xl py-16">
         <EmptyState
           icon={ShoppingBagIcon}
-          title="Your cart is empty"
-          description="Add some products to check out."
+          title={t("cart.emptyTitle")}
+          description={t("checkout.emptyText")}
           action={
             <Link href="/products" className="btn btn-primary">
-              Browse products
+              {t("favorites.browse")}
             </Link>
           }
         />
@@ -208,11 +211,11 @@ export default function CheckoutView() {
       <div className="container-page max-w-2xl py-16">
         <EmptyState
           icon={ShoppingBagIcon}
-          title="No items selected"
-          description="Tick the items you want to buy in your cart."
+          title={t("checkout.noSelection")}
+          description={t("checkout.noSelectionText")}
           action={
             <button onClick={() => setIsCartOpen(true)} className="btn btn-primary">
-              Open your cart
+              {t("checkout.openCart")}
             </button>
           }
         />
@@ -226,9 +229,9 @@ export default function CheckoutView() {
         href="/products"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
       >
-        <ArrowLeftIcon className="size-4" /> Continue shopping
+        <ArrowLeftIcon className="size-4 rtl:rotate-180" /> {t("cart.continueShopping")}
       </Link>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Checkout</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight">{t("checkout.title")}</h1>
 
       <StepIndicator current={activeStep} reachable={reachable} onSelect={setStep} />
 

@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { ChevronRightIcon, MapPinIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import AddressFormDialog from "@/components/address/address-form-dialog";
+import PhoneCard from "@/components/checkout/phone-card";
+import { useT } from "@/components/i18n/i18n-provider";
 import EmptyState from "@/components/ui/empty-state";
 import { formatAddress } from "@/lib/format";
 import type { Address } from "@/types";
-import PhoneCard from "@/components/checkout/phone-card";
 
 interface AddressStepProps {
   addresses: Address[];
@@ -28,6 +29,7 @@ export default function AddressStep({
   onSelect,
   onContinue,
 }: AddressStepProps) {
+  const t = useT();
   const [adding, setAdding] = useState(false);
 
   // The address that was not in the list before saving is the new one: select it
@@ -58,10 +60,10 @@ export default function AddressStep({
     return (
       <EmptyState
         icon={TriangleAlertIcon}
-        title="We couldn't load your addresses"
+        title={t("addresses.loadError")}
         action={
           <button onClick={onRetry} className="btn btn-secondary">
-            Try again
+            {t("error.retry")}
           </button>
         }
       />
@@ -73,12 +75,12 @@ export default function AddressStep({
       <>
         <EmptyState
           icon={MapPinIcon}
-          title="Where should we deliver?"
-          description="Add a delivery address to continue."
+          title={t("checkout.whereTitle")}
+          description={t("checkout.whereText")}
           action={
             <button onClick={() => setAdding(true)} className="btn btn-primary">
               <PlusIcon className="size-4" />
-              Add address
+              {t("addresses.add")}
             </button>
           }
         />
@@ -90,11 +92,11 @@ export default function AddressStep({
   return (
     <section className="card animate-fade-in p-6">
       <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-        <MapPinIcon className="size-5 text-primary-700" /> Delivery address
+        <MapPinIcon className="size-5 text-primary-700" /> {t("orders.deliveryAddress")}
       </h2>
 
       <fieldset>
-        <legend className="sr-only">Choose a delivery address</legend>
+        <legend className="sr-only">{t("checkout.chooseAddress")}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {addresses.map((address) => {
             const selected = address.id === selectedId;
@@ -116,7 +118,7 @@ export default function AddressStep({
                 <span className="flex items-center gap-2">
                   <MapPinIcon className="size-4 text-primary-700" />
                   <span className="text-sm font-semibold">{address.label}</span>
-                  {address.isDefault && <span className="badge badge-primary">Default</span>}
+                  {address.isDefault && <span className="badge badge-primary">{t("addresses.default")}</span>}
                 </span>
                 <span className="mt-1 block text-sm text-ink-soft">{formatAddress(address)}</span>
               </label>
@@ -127,7 +129,7 @@ export default function AddressStep({
 
       <button onClick={() => setAdding(true)} className="btn btn-secondary mt-4">
         <PlusIcon className="size-4" />
-        Add a new address
+        {t("addresses.newTitle")}
       </button>
       <div className="mt-6">
         <PhoneCard />
@@ -135,7 +137,7 @@ export default function AddressStep({
 
       <div className="mt-6 flex justify-end">
         <button onClick={onContinue} disabled={!selectedId} className="btn btn-primary btn-lg">
-          Continue to payment <ChevronRightIcon className="size-4" />
+          {t("checkout.toPayment")} <ChevronRightIcon className="size-4 rtl:rotate-180" />
         </button>
       </div>
 
