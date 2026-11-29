@@ -9,7 +9,6 @@ This repository holds both parts:
 | `frontend/` | Next.js 16 web app (customer shop, admin area, courier portal) |
 | `server-nest/` | NestJS REST API on PostgreSQL with Prisma |
 
-There is no hosted demo link yet. To see it, run it locally (see below).
 
 ## What the app does
 
