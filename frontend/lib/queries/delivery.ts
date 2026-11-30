@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { getErrorMessage } from "@/lib/api";
 import deliveryApi from "@/lib/delivery-api";
 import type { Order } from "@/types";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export type DeliveryTab = "active" | "completed";
 
@@ -64,9 +65,13 @@ export const completedDeliveriesOptions = (page: number) =>
     staleTime: 5_000,
   });
 
-const STATUS_MESSAGES: Record<string, string> = {
-  Packed: "Marked as packed",
-  "Out for Delivery": "Delivery started",
+// The toast for the status the courier moved the order to (keys of the dictionary)
+const STATUS_KEYS: Record<
+  string,
+  "delivery.markedPacked" | "delivery.started"
+> = {
+  Packed: "delivery.markedPacked",
+  "Out for Delivery": "delivery.started",
 };
 
 function useRefreshDeliveries() {
@@ -76,13 +81,15 @@ function useRefreshDeliveries() {
 
 export function useAdvanceDelivery() {
   const refresh = useRefreshDeliveries();
-
+  const t = useT();
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       await deliveryApi.put(`/delivery/my-deliveries/${id}/status`, { status });
     },
     onSuccess: (_data, variables) => {
-      toast.success(STATUS_MESSAGES[variables.status] ?? "Status updated");
+      toast.success(
+        t(STATUS_KEYS[variables.status] ?? "delivery.statusUpdated"),
+      );
       refresh();
     },
     onError: (error) => toast.error(getErrorMessage(error)),
@@ -92,13 +99,14 @@ export function useAdvanceDelivery() {
 // No onError toast here: the code dialog shows the error right under the input
 export function useCompleteDelivery() {
   const refresh = useRefreshDeliveries();
+  const t = useT();
 
   return useMutation({
     mutationFn: async ({ id, otp }: { id: string; otp: string }) => {
       await deliveryApi.put(`/delivery/my-deliveries/${id}/complete`, { otp });
     },
     onSuccess: () => {
-      toast.success("Delivery completed");
+      toast.success(t("delivery.completed"));
       refresh();
     },
   });
@@ -106,13 +114,14 @@ export function useCompleteDelivery() {
 
 export function useCancelDelivery() {
   const refresh = useRefreshDeliveries();
+  const t = useT();
 
   return useMutation({
     mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
       await deliveryApi.put(`/delivery/my-deliveries/${id}/cancel`, { reason });
     },
     onSuccess: () => {
-      toast.success("Delivery cancelled");
+      toast.success(t("delivery.cancelled"));
       refresh();
     },
     onError: (error) => toast.error(getErrorMessage(error)),

@@ -93,3 +93,10 @@ export const paymentKey = (
     : method === "wallet"
       ? "orders.payWallet"
       : "orders.payCash";
+
+// The key of the dictionary for the vehicle of a courier
+export const VEHICLE_KEYS = {
+  bike: "orders.bike",
+  scooter: "orders.scooter",
+  car: "orders.car",
+} as const;

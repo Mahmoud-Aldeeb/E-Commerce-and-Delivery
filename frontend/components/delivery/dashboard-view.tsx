@@ -5,10 +5,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { NavigationIcon, PackageIcon, TriangleAlertIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import CancelDialog from "@/components/delivery/cancel-dialog";
+import CashCard from "@/components/delivery/cash-card";
 import DeliveryCard from "@/components/delivery/delivery-card";
 import OtpDialog from "@/components/delivery/otp-dialog";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import EmptyState from "@/components/ui/empty-state";
 import Pager from "@/components/ui/pager";
+import { translateApiError } from "@/lib/i18n/api-errors";
 import {
   activeDeliveriesOptions,
   completedDeliveriesOptions,
@@ -17,21 +20,23 @@ import {
 } from "@/lib/queries/delivery";
 import { useLocationSharing } from "@/lib/use-location-sharing";
 import type { Order } from "@/types";
-import CashCard from "@/components/delivery/cash-card";
-
-const timeFormat = new Intl.DateTimeFormat("en-US", { timeStyle: "short" });
 
 const NEXT_STATUS: Record<string, string> = {
   Assigned: "Packed",
   Packed: "Out for Delivery",
 };
 
-const EMPTY: Record<DeliveryTab, { title: string; description: string }> = {
-  active: { title: "No active deliveries", description: "New assignments appear here by themselves." },
-  completed: { title: "No completed deliveries", description: "Delivered and cancelled orders show here." },
-};
+// The texts of each tab are keys of the dictionary
+const TABS = {
+  active: { label: "delivery.tabActive", emptyTitle: "delivery.emptyActiveTitle", emptyText: "delivery.emptyActiveText" },
+  completed: { label: "delivery.tabCompleted", emptyTitle: "delivery.emptyCompletedTitle", emptyText: "delivery.emptyCompletedText" },
+} as const satisfies Record<DeliveryTab, { label: string; emptyTitle: string; emptyText: string }>;
+
+const TAB_ORDER = ["active", "completed"] as const satisfies readonly DeliveryTab[];
 
 export default function DashboardView() {
+  const t = useT();
+  const format = useFormat();
   const [tab, setTab] = useState<DeliveryTab>("active");
   const [completedPage, setCompletedPage] = useState(1);
   const [sharing, setSharing] = useState(false);
@@ -72,7 +77,7 @@ export default function DashboardView() {
 
   function toggleSharing() {
     if (!sharing && !navigator.geolocation) {
-      toast.error("Your browser does not support location.");
+      toast.error(translateApiError("Your browser does not support location."));
       return;
     }
     setSharing((value) => !value);
@@ -85,11 +90,11 @@ export default function DashboardView() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold tracking-tight">My deliveries</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">{t("delivery.myDeliveries")}</h1>
       <CashCard />
 
-      <div className="mb-5 flex gap-2" role="group" aria-label="Filter deliveries">
-        {(["active", "completed"] as const).map((key) => (
+      <div className="mb-5 flex gap-2" role="group" aria-label={t("delivery.filter")}>
+        {TAB_ORDER.map((key) => (
           <button
             key={key}
             onClick={() => setTab(key)}
@@ -97,8 +102,10 @@ export default function DashboardView() {
             className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${tab === key ? "bg-primary-700 text-white" : "bg-surface text-ink-soft ring-1 ring-line hover:bg-canvas"
               }`}
           >
-            {key === "active" ? "Active" : "Completed"}
-            {key === "active" && active.data && <span className="ml-1.5 opacity-70">{active.data.length}</span>}
+            {t(TABS[key].label)}
+            {key === "active" && active.data && (
+              <span className="ms-1.5 opacity-70">{format.number(active.data.length)}</span>
+            )}
           </button>
         ))}
       </div>
@@ -114,14 +121,14 @@ export default function DashboardView() {
             </span>
             <div>
               <p className="text-sm font-semibold">
-                {sharing ? "Sharing your location" : "Location sharing is off"}
+                {sharing ? t("delivery.sharingOn") : t("delivery.sharingOff")}
               </p>
               <p className="text-xs text-ink-muted">
                 {sharing
                   ? lastSentAt
-                    ? `Last update ${timeFormat.format(lastSentAt)}`
-                    : "Waiting for GPS..."
-                  : "Turn it on so customers can follow their orders."}
+                    ? t("delivery.lastUpdate", { time: format.time(lastSentAt.toISOString()) })
+                    : t("delivery.waitingGps")
+                  : t("delivery.sharingHint")}
               </p>
             </div>
           </div>
@@ -130,7 +137,7 @@ export default function DashboardView() {
             aria-pressed={sharing}
             className={`btn btn-sm shrink-0 ${sharing ? "btn-secondary" : "btn-primary"}`}
           >
-            {sharing ? "Stop" : "Start sharing"}
+            {sharing ? t("delivery.stop") : t("delivery.startSharing")}
           </button>
         </section>
       )}
@@ -144,25 +151,29 @@ export default function DashboardView() {
       ) : current.isError ? (
         <EmptyState
           icon={TriangleAlertIcon}
-          title="We couldn't load your deliveries"
+          title={t("delivery.loadError")}
           action={
             <button onClick={() => void retry()} className="btn btn-secondary">
-              Try again
+              {t("error.retry")}
             </button>
           }
         />
       ) : pastLastPage ? (
         <EmptyState
           icon={PackageIcon}
-          title="There is nothing on this page"
+          title={t("orders.pastLast")}
           action={
             <button onClick={() => setCompletedPage(1)} className="btn btn-secondary">
-              Go to the first page
+              {t("orders.firstPage")}
             </button>
           }
         />
       ) : orders.length === 0 ? (
-        <EmptyState icon={PackageIcon} title={EMPTY[tab].title} description={EMPTY[tab].description} />
+        <EmptyState
+          icon={PackageIcon}
+          title={t(TABS[tab].emptyTitle)}
+          description={t(TABS[tab].emptyText)}
+        />
       ) : (
         <>
           <ul className={`space-y-4 transition-opacity ${!isActiveTab && completed.isPlaceholderData ? "opacity-60" : ""}`}>

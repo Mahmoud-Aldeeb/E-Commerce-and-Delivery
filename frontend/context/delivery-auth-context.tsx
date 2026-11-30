@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import deliveryApi, { DELIVERY_PARTNER_KEY, DELIVERY_TOKEN_KEY } from "@/lib/delivery-api";
 import { createLocalStore, useIsClient, useLocalStore } from "@/lib/local-store";
+import { useLang } from "@/components/i18n/i18n-provider";
+import { localizeHref } from "@/lib/i18n/config";
 import type { DeliveryPartner } from "@/types";
 
 interface LoginResponse {
@@ -37,7 +39,7 @@ export function DeliveryAuthProvider({ children }: { children: ReactNode }) {
   const token = useLocalStore(tokenStore);
   const storedPartner = useLocalStore(partnerStore);
   const isReady = useIsClient();
-
+  const lang = useLang();
   // A partner without a token (or the opposite) is a broken session: treat it as signed out
   const partner = token ? storedPartner : null;
 
@@ -54,13 +56,13 @@ export function DeliveryAuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     tokenStore.clear();
     partnerStore.clear();
-    // A full navigation also stops the location sharing and empties every cache
-    // window.location.assign("/delivery/login");
+    // A full navigation also stops the location sharing and empties every cache.
+    // The Arabic portal goes back to the Arabic login page
     window.location.href = new URL(
-      "/delivery/login",
-      window.location.origin
+      localizeHref("/delivery/login", lang),
+      window.location.origin,
     ).toString();
-  }, []);
+  }, [lang]);
 
   const value = useMemo(
     () => ({ partner, isReady, login, logout }),

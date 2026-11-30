@@ -1,3 +1,6 @@
+import type { Lang } from "@/lib/i18n/config";
+import { localeOf } from "@/lib/i18n/format";
+
 // The store works in Egypt: the days and the weeks of the cash accounting are the ones of this
 // time zone. The API uses the same one, so a day here is the same day there
 export const STORE_TIME_ZONE = "Africa/Cairo";
@@ -70,19 +73,33 @@ export function presetRange(
 
 // ---------- Showing dates ----------
 
+// One formatter for each language and format, made the first time it is needed.
+// `lang` is the language of the page. The admin is English, so "en" is the default of every function here
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatter(
+  lang: Lang,
+  id: string,
+  options: Intl.DateTimeFormatOptions,
+) {
+  const key = `${lang}:${id}`;
+  let found = formatters.get(key);
+  if (!found) {
+    found = new Intl.DateTimeFormat(localeOf(lang), options);
+    formatters.set(key, found);
+  }
+  return found;
+}
+
 // A calendar date is shown as it is: no time zone is involved (it would move the day)
-const dayLabel = new Intl.DateTimeFormat("en-US", {
+const DAY = {
   weekday: "short",
   month: "short",
   day: "numeric",
   year: "numeric",
   timeZone: "UTC",
-});
-const shortDayLabel = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
+} as const;
+const SHORT_DAY = { month: "short", day: "numeric", timeZone: "UTC" } as const;
 
 const keyToDate = (key: string) => {
   const [year, month, day] = key.split("-").map(Number);
@@ -90,23 +107,28 @@ const keyToDate = (key: string) => {
 };
 
 // "Mon, Nov 2, 2026"
-export const formatDayKey = (key: string): string =>
-  dayLabel.format(keyToDate(key));
+export const formatDayKey = (key: string, lang: Lang = "en"): string =>
+  formatter(lang, "day", DAY).format(keyToDate(key));
 
 // "Oct 31 - Nov 6"
-export const formatWeek = (start: string, end: string): string =>
-  `${shortDayLabel.format(keyToDate(start))} - ${shortDayLabel.format(keyToDate(end))}`;
+export const formatWeek = (
+  start: string,
+  end: string,
+  lang: Lang = "en",
+): string => {
+  const short = formatter(lang, "short", SHORT_DAY);
+  return `${short.format(keyToDate(start))} - ${short.format(keyToDate(end))}`;
+};
 
 // "Nov 2"
-export const formatShortDay = (key: string): string =>
-  shortDayLabel.format(keyToDate(key));
+export const formatShortDay = (key: string, lang: Lang = "en"): string =>
+  formatter(lang, "short", SHORT_DAY).format(keyToDate(key));
 
-// A moment, shown in the time of the store: it matches the days the API groups by
-const storeDateTime = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: STORE_TIME_ZONE,
-});
-
-export const formatStoreDateTime = (iso: string): string =>
-  storeDateTime.format(new Date(iso));
+// A moment, shown in the time of the store: it matches the days the API groups by.
+// Arabic names the month: its "medium" style is only digits
+export const formatStoreDateTime = (iso: string, lang: Lang = "en"): string =>
+  formatter(lang, "store", {
+    dateStyle: lang === "ar" ? "long" : "medium",
+    timeStyle: "short",
+    timeZone: STORE_TIME_ZONE,
+  }).format(new Date(iso));

@@ -1,27 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
-import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import toast from "react-hot-toast";
+import PasswordInput from "@/components/auth/password-input";
+import { useT } from "@/components/i18n/i18n-provider";
+import { useLocalizedRouter } from "@/components/i18n/use-localized-router";
 import Logo from "@/components/layout/logo";
+import LanguageSwitcher from "@/components/i18n/language-switcher";
 import PageLoader from "@/components/ui/page-loader";
 import { useDeliveryAuth } from "@/context/delivery-auth-context";
 import { getErrorMessage } from "@/lib/api";
 
-const REASONS: Record<string, string> = {
-  expired: "Your session expired. Please sign in again.",
-  blocked: "This account can no longer use the delivery portal. Please contact the store.",
-};
+// Why the courier came back to this page (the address says it: ?reason=expired)
+const REASONS = {
+  expired: "delivery.reasonExpired",
+  blocked: "delivery.reasonBlocked",
+} as const;
 
 export default function DeliveryLoginView() {
-  const router = useRouter();
+  const t = useT();
+  // The localized router adds "/ar" to the address of the portal in the Arabic site
+  const router = useLocalizedRouter();
   const reason = useSearchParams().get("reason");
   const { partner, login } = useDeliveryAuth();
 
   const [form, setForm] = useState({ email: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
 
   // Already signed in (or just signed in): go to the portal
   useEffect(() => {
@@ -30,26 +36,31 @@ export default function DeliveryLoginView() {
 
   const signIn = useMutation({
     mutationFn: () => login(form.email.trim(), form.password),
-    onSuccess: () => toast.success("Signed in"),
+    onSuccess: () => toast.success(t("delivery.signedIn")),
   });
 
   if (partner) return <PageLoader />;
 
+  const reasonKey = reason === "expired" || reason === "blocked" ? REASONS[reason] : null;
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="absolute end-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Logo />
-          <p className="text-sm text-ink-soft">Delivery partner portal</p>
+          <p className="text-sm text-ink-soft">{t("delivery.portal")}</p>
         </div>
 
         <div className="card p-6">
-          <h1 className="text-xl font-semibold">Sign in</h1>
-          <p className="mb-5 mt-1 text-sm text-ink-soft">Use the account the store gave you.</p>
+          <h1 className="text-xl font-semibold">{t("nav.signIn")}</h1>
+          <p className="mb-5 mt-1 text-sm text-ink-soft">{t("delivery.loginText")}</p>
 
-          {reason && REASONS[reason] && !signIn.isError && (
+          {reasonKey && !signIn.isError && (
             <p role="status" className="mb-4 rounded-control bg-warning-soft px-3 py-2 text-sm text-warning">
-              {REASONS[reason]}
+              {t(reasonKey)}
             </p>
           )}
 
@@ -62,11 +73,12 @@ export default function DeliveryLoginView() {
           >
             <div>
               <label htmlFor="partner-email" className="field-label">
-                Email
+                {t("auth.email")}
               </label>
               <input
                 id="partner-email"
                 type="email"
+                dir="ltr"
                 className="input"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
@@ -78,27 +90,14 @@ export default function DeliveryLoginView() {
 
             <div>
               <label htmlFor="partner-password" className="field-label">
-                Password
+                {t("auth.password")}
               </label>
-              <div className="relative">
-                <input
-                  id="partner-password"
-                  type={showPassword ? "text" : "password"}
-                  className="input pr-11"
-                  value={form.password}
-                  onChange={(event) => setForm({ ...form, password: event.target.value })}
-                  autoComplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-2 text-ink-muted transition-colors hover:text-ink"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-                </button>
-              </div>
+              <PasswordInput
+                id="partner-password"
+                value={form.password}
+                onChange={(value) => setForm({ ...form, password: value })}
+                autoComplete="current-password"
+              />
             </div>
 
             {signIn.isError && (
@@ -109,7 +108,7 @@ export default function DeliveryLoginView() {
 
             <button type="submit" disabled={signIn.isPending} className="btn btn-primary btn-lg w-full">
               {signIn.isPending && <Loader2Icon className="size-4 animate-spin" />}
-              Sign in
+              {t("nav.signIn")}
             </button>
           </form>
         </div>

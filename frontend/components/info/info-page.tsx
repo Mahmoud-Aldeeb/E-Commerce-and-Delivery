@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { ChevronDownIcon } from "lucide-react";
+import { renderRich } from "@/lib/i18n/rich";
+import { getI18n } from "@/lib/i18n/server";
 
-export function InfoPage({
+export async function InfoPage({
   title,
   intro,
   updated,
@@ -9,13 +11,16 @@ export function InfoPage({
 }: {
   title: string;
   intro?: string;
+  /** The date, already written in the language of the page */
   updated?: string;
   children: ReactNode;
 }) {
+  const { t } = await getI18n();
+
   return (
     <div className="container-page max-w-3xl py-10">
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      {updated && <p className="mt-1 text-sm text-ink-muted">Last updated: {updated}</p>}
+      {updated && <p className="mt-1 text-sm text-ink-muted">{t("info.updated", { date: updated })}</p>}
       {intro && <p className="mt-4 text-ink-soft">{intro}</p>}
       <div className="mt-8 space-y-8">{children}</div>
     </div>
@@ -33,7 +38,7 @@ export function InfoSection({ title, children }: { title: string; children: Reac
 
 export function InfoList({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="list-disc space-y-1.5 pl-5">
+    <ul className="list-disc space-y-1.5 ps-5">
       {items.map((item, index) => (
         <li key={index}>{item}</li>
       ))}
@@ -43,15 +48,15 @@ export function InfoList({ items }: { items: ReactNode[] }) {
 
 // Says out loud that this is a demonstration. Delete it (and its use on the two legal pages)
 // the day the store takes real orders
-export function DemoNotice() {
+export async function DemoNotice() {
+  const { t } = await getI18n();
+
   return (
     <div
       role="note"
       className="rounded-card border border-primary-100 bg-primary-50 p-4 text-sm text-primary-800"
     >
-      <strong>Demo store.</strong> This store is a portfolio project. The policies below describe how
-      it is designed to work: no real orders are fulfilled and card payments use the test mode of
-      Stripe.
+      {renderRich(t("info.demo"), { b: (chunk) => <strong>{chunk}</strong> })}
     </div>
   );
 }

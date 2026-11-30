@@ -7,8 +7,10 @@ import type { Lang } from "./config";
 export type ArabicDigits = "latn" | "arab";
 export const ARABIC_DIGITS: ArabicDigits = "latn";
 
-const localeOf = (lang: Lang, digits: ArabicDigits): string =>
-  lang === "ar" ? `ar-EG-u-nu-${digits}` : "en-US";
+export const localeOf = (
+  lang: Lang,
+  digits: ArabicDigits = ARABIC_DIGITS,
+): string => (lang === "ar" ? `ar-EG-u-nu-${digits}` : "en-US");
 
 export function createFormatter(
   lang: Lang,

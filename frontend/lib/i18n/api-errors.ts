@@ -73,6 +73,8 @@ const AR: Record<string, string> = {
   "Finding your location took too long. Try again.":
     "استغرق تحديد موقعك وقتًا طويلًا. حاول مرة أخرى.",
   "Your browser does not support location.": "متصفحك لا يدعم تحديد الموقع.",
+  "Location access is blocked. Allow it in your browser settings.":
+    "الوصول إلى الموقع محظور. اسمح به من إعدادات المتصفح.",
   "Could not get your location.": "تعذّر الحصول على موقعك.",
 
   // Returns (server-nest/src/returns/return-rules.ts). The number of days is the one of RETURN_WINDOW_DAYS

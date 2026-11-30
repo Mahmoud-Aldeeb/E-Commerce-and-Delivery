@@ -86,3 +86,17 @@ export function categoryName(
 // A piece of text that must keep its own direction inside a sentence of the other direction:
 // a phone number with spaces would otherwise come out with its groups in the wrong order in an Arabic sentence
 export const isolate = (text: string): string => `\u2066${text}\u2069`;
+
+// The delivery cities are typed in English in the config: the Arabic site shows their Arabic names
+const CITY_NAMES_AR: Record<string, string> = {
+  cairo: "القاهرة",
+  tanta: "طنطا",
+  alexandria: "الإسكندرية",
+};
+
+export function cityList(cities: readonly string[], lang: Lang): string {
+  const names = cities.map((city) =>
+    lang === "ar" ? (CITY_NAMES_AR[city.trim().toLowerCase()] ?? city) : city,
+  );
+  return names.join(lang === "ar" ? "، " : ", ");
+}

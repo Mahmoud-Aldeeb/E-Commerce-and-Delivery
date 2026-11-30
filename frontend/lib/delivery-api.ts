@@ -1,4 +1,5 @@
 import axios from "axios";
+import { localizeHref, stripLang } from "@/lib/i18n/config";
 
 // The delivery portal has its own session, separate from the customer's one
 export const DELIVERY_TOKEN_KEY = "delivery_token";
@@ -29,12 +30,14 @@ deliveryApi.interceptors.response.use(
       localStorage.removeItem(DELIVERY_TOKEN_KEY);
       localStorage.removeItem(DELIVERY_PARTNER_KEY);
 
-      if (!window.location.pathname.startsWith("/delivery/login")) {
+      const { pathname } = window.location;
+      // "/ar/delivery/login" is the login page too: without the prefix removed, the page would reload itself forever
+      if (!stripLang(pathname).startsWith("/delivery/login")) {
         const reason = status === 403 ? "blocked" : "expired";
-        // window.location.href = `/delivery/login?reason=${reason}`;
-
+        // An Arabic page goes to the Arabic login page
+        const lang = stripLang(pathname) === pathname ? "en" : "ar";
         window.location.href = new URL(
-          `/delivery/login?reason=${reason}`,
+          `${localizeHref("/delivery/login", lang)}?reason=${reason}`,
           window.location.origin,
         ).toString();
       }

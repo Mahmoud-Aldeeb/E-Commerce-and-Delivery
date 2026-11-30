@@ -16,23 +16,17 @@ import EmptyState from "@/components/ui/empty-state";
 import PageLoader from "@/components/ui/page-loader";
 import { useCart } from "@/context/cart-context";
 import { getErrorStatus } from "@/lib/api";
-import { awaitingPayment, canCustomerCancel, isActiveOrder, orderNumberInText, toMapPoint } from "@/lib/orders";
+import { awaitingPayment, canCustomerCancel, isActiveOrder, orderNumberInText, toMapPoint, VEHICLE_KEYS } from "@/lib/orders";
 import { orderDetailOptions } from "@/lib/queries/orders";
 import CancelOrderDialog from "@/components/orders/cancel-order-dialog";
 import ReorderButton from "@/components/orders/reorder-button";
 import EtaCard from "@/components/orders/eta-card";
 import ReturnsSection from "@/components/orders/returns-section";
-
 const POLL_LIVE_MS = 10_000; // an order that is on its way: refresh the status and the location
 const POLL_PAYMENT_MS = 2_000; // waiting for the payment confirmation
 const PAYMENT_WAIT_MS = 60_000; // stop waiting after a minute
 
-// The type of the vehicle of the courier -> its text in the dictionary
-const VEHICLES = {
-  bike: "orders.bike",
-  scooter: "orders.scooter",
-  car: "orders.car",
-} as const;
+
 
 export default function OrderTrackingView({ id }: { id: string }) {
   const t = useT();
@@ -129,7 +123,7 @@ export default function OrderTrackingView({ id }: { id: string }) {
   const courier = livePoint && { ...livePoint, updatedAt: order.liveLocation?.updatedAt };
   const partner = order.deliveryPartner;
   const vehicleKey = partner
-    ? VEHICLES[(partner.vehicleType ?? "") as keyof typeof VEHICLES]
+    ? VEHICLE_KEYS[(partner.vehicleType ?? "") as keyof typeof VEHICLE_KEYS]
     : undefined;
 
   return (

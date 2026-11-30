@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import deliveryApi from "@/lib/delivery-api";
+import { translateApiError } from "./i18n/api-errors";
 
 // How often the position is sent. Several orders are updated at the same time
 const SEND_EVERY_MS = 10_000;
@@ -69,7 +70,9 @@ export function useLocationSharing({
         // Only a refused permission ends the sharing. A timeout or a weak signal passes by itself
         if (error.code === error.PERMISSION_DENIED) {
           onStopRef.current(
-            "Location access is blocked. Allow it in your browser settings.",
+            translateApiError(
+              "Location access is blocked. Allow it in your browser settings.",
+            ),
           );
         }
       },
