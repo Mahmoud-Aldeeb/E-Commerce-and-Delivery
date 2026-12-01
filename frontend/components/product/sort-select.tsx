@@ -27,7 +27,8 @@ export default function SortSelect() {
 
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="sort" className="hidden text-sm text-ink-muted sm:block">
+      {/* On a phone the text is only hidden visually: a display:none label gives the list no name for screen readers */}
+      <label htmlFor="sort" className="text-sm text-ink-muted max-sm:sr-only">
         {t("sort.label")}
       </label>
       <select

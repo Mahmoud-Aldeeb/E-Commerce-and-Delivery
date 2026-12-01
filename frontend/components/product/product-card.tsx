@@ -55,6 +55,8 @@ export default function ProductCard({ product, eager = false }: ProductCardProps
           alt={name}
           fill
           loading={eager ? "eager" : "lazy"}
+          // The first cards are the biggest thing a phone shows: ask for their images before the rest
+          fetchPriority={eager ? "high" : undefined}
           sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
@@ -102,7 +104,8 @@ export default function ProductCard({ product, eager = false }: ProductCardProps
           </p>
         )}
 
-        <div className="mt-auto flex items-baseline gap-2 pt-1">
+        {/* When both prices do not fit in a narrow card, the old price drops to the next line instead of being cut off */}
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span className="text-lg font-bold">
             <bdi>{format.price(product.price)}</bdi>
           </span>
