@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import Link from "@/components/i18n/link";
-import { useMutation } from "@tanstack/react-query";
-import { Loader2Icon, LogOutIcon } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ArrowRightIcon, Loader2Icon, LogOutIcon, WalletIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import PasswordInput from "@/components/auth/password-input";
-import { useT } from "@/components/i18n/i18n-provider";
+import { useFormat, useT } from "@/components/i18n/i18n-provider";
 import { useAuth } from "@/context/auth-context";
 import { getErrorMessage } from "@/lib/api";
 import { useSavePhone } from "@/lib/queries/profile";
+import { walletBalanceOptions } from "@/lib/queries/wallet";
 import type { User } from "@/types";
 
 function ProfileCard({ user }: { user: User }) {
@@ -36,6 +37,44 @@ function ProfileCard({ user }: { user: User }) {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+// The balance of the store wallet and a link to its history. It is the same query as the checkout,
+// so the number here is the one the customer is going to see there
+function WalletCard() {
+  const t = useT();
+  const format = useFormat();
+  const { data: balance, isPending } = useQuery(walletBalanceOptions());
+
+  return (
+    <section
+      className="card flex flex-wrap items-center justify-between gap-4 p-5"
+      aria-label={t("wallet.balanceLabel")}
+    >
+      <div className="flex items-center gap-4">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700">
+          <WalletIcon className="size-6" />
+        </span>
+        <div>
+          <p className="text-sm text-ink-muted">{t("wallet.balance")}</p>
+          {isPending ? (
+            <div className="skeleton mt-1 h-7 w-24" />
+          ) : balance === undefined ? (
+            // The query failed: say so, and the wallet page has the "try again" button
+            <p className="text-sm text-danger">{t("wallet.loadError")}</p>
+          ) : (
+            <p className="text-2xl font-bold tracking-tight">
+              <bdi>{format.price(balance)}</bdi>
+            </p>
+          )}
+        </div>
+      </div>
+      <Link href="/wallet" className="btn btn-secondary btn-sm">
+        {t("nav.myWallet")}
+        <ArrowRightIcon className="size-4 rtl:-scale-x-100" />
+      </Link>
     </section>
   );
 }
@@ -185,6 +224,7 @@ export default function AccountView() {
 
       <div className="mt-6 space-y-6">
         <ProfileCard user={user} />
+        <WalletCard />
         <PhoneForm user={user} />
         <PasswordCard user={user} />
 
