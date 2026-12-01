@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import api from "@/lib/api";
 import type { Product } from "@/types";
 
@@ -64,6 +64,29 @@ export const productListOptions = (filters: ProductFilters = {}) =>
 // reads it, so both MUST build it with this function (same cache key)
 export const catalogOptions = (filters: ProductFilters) =>
   productListOptions({ ...filters, limit: PAGE_SIZE });
+
+// The pages AFTER the one the server drew: the catalog grows while the visitor scrolls.
+// `firstPage` is the page the server drew, so the first one asked for is the next one.
+// The key holds the filters without their `page` (it is `firstPage`): one list is never cached twice
+export const catalogMoreOptions = (
+  filters: ProductFilters,
+  firstPage: number,
+) => {
+  const rest: ProductFilters = { ...filters, page: undefined };
+  return infiniteQueryOptions({
+    queryKey: [...productKeys.all, "more", firstPage, rest] as const,
+    initialPageParam: firstPage + 1,
+    queryFn: async ({ pageParam, signal }) => {
+      const { data } = await api.get<ProductListResponse>("/products", {
+        params: { ...rest, page: pageParam, limit: PAGE_SIZE },
+        signal,
+      });
+      return data;
+    },
+    getNextPageParam: (last) =>
+      last.page < last.pages ? last.page + 1 : undefined,
+  });
+};
 
 export const popularProductsOptions = () =>
   productListOptions({ sort: "rating", limit: 10 });

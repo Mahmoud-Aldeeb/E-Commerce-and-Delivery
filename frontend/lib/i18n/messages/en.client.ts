@@ -115,6 +115,14 @@ export const enClient = {
     previous: "Previous",
     next: "Next",
   },
+  // The catalog grows by itself when its end comes into view
+  catalogMore: {
+    loadMore: "Show more products",
+    loading: "Loading more products...",
+    error: "We couldn't load more products.",
+    retry: "Try again",
+    end: "You have reached the end of the list.",
+  },
   sort: {
     label: "Sort by",
     newest: "Newest",

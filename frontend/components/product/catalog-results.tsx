@@ -1,6 +1,5 @@
 import Link from "@/components/i18n/link";
-import { CATALOG_GRID } from "@/components/product/product-grid";
-import Pagination from "@/components/ui/pagination";
+import CatalogGrid from "@/components/product/catalog-grid";
 import { getI18n } from "@/lib/i18n/server";
 import { buildHref } from "@/lib/product-filters";
 import ProductList from "./product-list";
@@ -9,7 +8,7 @@ import type { ProductFilters, ProductListResponse } from "@/lib/queries/products
 interface CatalogResultsProps {
   data: ProductListResponse;
   filters: ProductFilters;
-  /** Where the pagination links point: "/products" or "/search" */
+  /** Where the links point: "/products" or "/search" */
   basePath: string;
   /** Already in the language of the page */
   emptyMessage?: string;
@@ -34,6 +33,16 @@ export default async function CatalogResults({
         {t.plural("catalog.count", data.total)}
       </p>
 
+      {/* The list below only grows forward: whoever lands on a later page (an old link) can go back to the start */}
+      {data.page > 1 && !pastLastPage && (
+        <Link
+          href={buildHref(basePath, { ...filters, page: undefined })}
+          className="btn btn-secondary btn-sm mb-4 transition-colors hover:bg-canvas"
+        >
+          {t("catalog.firstPage")}
+        </Link>
+      )}
+
       {pastLastPage ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
           <p className="text-ink-soft">{t("catalog.pastLast")}</p>
@@ -44,17 +53,22 @@ export default async function CatalogResults({
             {t("catalog.firstPage")}
           </Link>
         </div>
-      ) : (
+      ) : data.products.length === 0 ? (
         <ProductList
-          products={data.products}
-          className={CATALOG_GRID}
+          products={[]}
           emptyMessage={emptyMessage ?? t("catalog.noMatch")}
           emptyAction={emptyAction}
+        />
+      ) : (
+        <CatalogGrid
+          products={data.products}
+          filters={filters}
+          basePath={basePath}
+          page={data.page}
+          pages={data.pages}
           eagerCount={4}
         />
       )}
-
-      <Pagination basePath={basePath} filters={filters} page={data.page} pages={data.pages} />
     </div>
   );
 }
