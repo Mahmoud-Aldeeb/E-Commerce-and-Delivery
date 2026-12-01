@@ -42,7 +42,7 @@ export function localizeHref(href: string, lang: Lang): string {
 
 // The Arabic site is public (the language button shows, search engines may list it) only when the
 // translation is finished. Until then the pages exist but nothing points to them
-export const ARABIC_PUBLIC = false;
+export const ARABIC_PUBLIC = true;
 
 // Addresses that open in Arabic for a visitor who never chose a language (the couriers).
 // A visitor who pressed the language button has a cookie, and the cookie wins
