@@ -10,7 +10,7 @@ interface PagerProps {
 }
 
 // Previous / Next buttons for a list whose page lives in component state.
-// (The store catalog uses real links instead: see components/ui/pagination.tsx)
+// (The store catalog loads more products while scrolling: see components/product/catalog-grid.tsx)
 export default function Pager({ page, pages, onChange, className = "" }: PagerProps) {
   const t = useT();
   const format = useFormat();

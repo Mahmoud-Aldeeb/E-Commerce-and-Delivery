@@ -84,12 +84,6 @@ export const enServer = {
   },
   common: { viewAll: "View all" },
   breadcrumb: { label: "Breadcrumb", home: "Home" },
-  pagination: {
-    label: "Pagination",
-    previous: "Previous page",
-    next: "Next page",
-    page: "Page {page}",
-  },
   products: {
     title: "Products",
     description:

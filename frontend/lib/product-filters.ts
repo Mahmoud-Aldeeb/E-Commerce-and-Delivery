@@ -84,28 +84,3 @@ export const hasActiveFilters = (filters: ProductFilters): boolean =>
     filters.maxPrice !== undefined ||
     filters.inStock,
   );
-
-// 1 ... 4 5 6 ... 20: always the first, the last and the neighbours of the current page
-export function getPageItems(
-  current: number,
-  total: number,
-): (number | "ellipsis")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
-
-  const pages = [1, total, current - 1, current, current + 1]
-    .filter((page) => page >= 1 && page <= total)
-    .sort((a, b) => a - b)
-    .filter((page, index, all) => index === 0 || page !== all[index - 1]);
-
-  const items: (number | "ellipsis")[] = [];
-  pages.forEach((page, index) => {
-    if (index > 0) {
-      const gap = page - pages[index - 1];
-      if (gap === 2)
-        items.push(page - 1); // one hidden page: show it instead of "..."
-      else if (gap > 2) items.push("ellipsis");
-    }
-    items.push(page);
-  });
-  return items;
-}

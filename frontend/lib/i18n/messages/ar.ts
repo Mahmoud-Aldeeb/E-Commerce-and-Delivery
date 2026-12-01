@@ -840,12 +840,7 @@ export const ar: Messages = {
     },
     common: { viewAll: "عرض الكل" },
     breadcrumb: { label: "مسار التنقل", home: "الرئيسية" },
-    pagination: {
-      label: "التنقل بين الصفحات",
-      previous: "الصفحة السابقة",
-      next: "الصفحة التالية",
-      page: "الصفحة {page}",
-    },
+
     products: {
       title: "المنتجات",
       description:
