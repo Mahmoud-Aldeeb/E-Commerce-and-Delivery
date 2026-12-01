@@ -104,10 +104,13 @@ export function applyRateLimits(app: NestExpressApplication) {
 
   // General limit for everything else. Stripe and Inngest are server-to-server calls,
   // so they are skipped (their own signatures protect them).
+  // 100 requests a minute for one ip, unless RATE_LIMIT_GENERAL says otherwise. A load test needs a
+  // higher number on the machine that runs it. Never set it on the real server: the default is the safe one
+  const generalLimit = Number(process.env.RATE_LIMIT_GENERAL) || 100;
   app.use(
     '/api',
     memoryLimiter(
-      100,
+      generalLimit,
       MINUTE,
       (req) =>
         req.path.startsWith('/stripe') || req.path.startsWith('/inngest'),
