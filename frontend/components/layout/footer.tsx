@@ -87,7 +87,8 @@ export default async function Footer() {
           {/* Link sections */}
           {SECTIONS.map((section) => (
             <div key={section.id}>
-              <h3 className="mb-4 text-sm font-semibold text-ink">{t(`footer.section.${section.id}`)}</h3>
+              {/* An h2, not an h3: the page has an h1 and no h2 before the footer, and a skipped level breaks the heading order */}
+              <h2 className="mb-4 text-sm font-semibold text-ink">{t(`footer.section.${section.id}`)}</h2>
               <ul className="space-y-2.5">
                 {section.links.map((link) => (
                   <li key={link.id}>
@@ -102,7 +103,7 @@ export default async function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="mb-4 text-sm font-semibold text-ink">{t("footer.contactTitle")}</h3>
+            <h2 className="mb-4 text-sm font-semibold text-ink">{t("footer.contactTitle")}</h2>
             <ul className="space-y-3">
               {contact.map((item) => (
                 <li key={item.id} className="flex gap-3 text-sm text-ink-soft">
