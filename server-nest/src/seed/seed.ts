@@ -58,9 +58,12 @@ async function seedProducts() {
 }
 
 async function main() {
-  // The seed wipes the products table, so it must never run against production data
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Refusing to run the seed in production');
+  // The seed deletes EVERY product (and, through the cascade, their reviews and favorites).
+  // Development and production share one database, so it needs an explicit yes, as the README says
+  if (process.env.ALLOW_SEED !== 'true') {
+    throw new Error(
+      'Refusing to run the seed: it deletes every product. Set ALLOW_SEED=true to confirm',
+    );
   }
 
   await seedAdmin();
