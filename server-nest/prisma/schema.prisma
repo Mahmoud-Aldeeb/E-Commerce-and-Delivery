@@ -328,3 +328,14 @@ model WalletTransaction {
 
   @@index([userId, createdAt])
 }
+
+
+// The rules of the store that the admin can change. ONE row, with the id "store": the migration
+// creates it and the database refuses any other id. Money in piastres, the tax in basis points
+model StoreSettings {
+  id                         String   @id @default("store")
+  deliveryFeeMinor           Int // the delivery fee in piastres (5000 = 50.00 EGP)
+  freeDeliveryThresholdMinor Int // an order ABOVE this amount (after the discount) gets free delivery
+  taxRateBps                 Int // 1400 = 14.00 %
+  updatedAt                  DateTime @updatedAt
+}

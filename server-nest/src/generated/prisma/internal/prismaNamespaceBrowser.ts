@@ -63,7 +63,8 @@ export const ModelName = {
   CashSettlement: 'CashSettlement',
   ProductVariant: 'ProductVariant',
   ReturnRequest: 'ReturnRequest',
-  WalletTransaction: 'WalletTransaction'
+  WalletTransaction: 'WalletTransaction',
+  StoreSettings: 'StoreSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -314,6 +315,17 @@ export const WalletTransactionScalarFieldEnum = {
 } as const
 
 export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const StoreSettingsScalarFieldEnum = {
+  id: 'id',
+  deliveryFeeMinor: 'deliveryFeeMinor',
+  freeDeliveryThresholdMinor: 'freeDeliveryThresholdMinor',
+  taxRateBps: 'taxRateBps',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoreSettingsScalarFieldEnum = (typeof StoreSettingsScalarFieldEnum)[keyof typeof StoreSettingsScalarFieldEnum]
 
 
 export const SortOrder = {

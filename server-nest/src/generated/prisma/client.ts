@@ -106,3 +106,8 @@ export type ReturnRequest = Prisma.ReturnRequestModel
  * 
  */
 export type WalletTransaction = Prisma.WalletTransactionModel
+/**
+ * Model StoreSettings
+ * 
+ */
+export type StoreSettings = Prisma.StoreSettingsModel

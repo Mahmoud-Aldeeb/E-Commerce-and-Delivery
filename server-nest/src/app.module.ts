@@ -22,6 +22,8 @@ import { CouponsModule } from './coupons/coupons.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { ReturnsModule } from './returns/returns.module.js';
 import { WalletModule } from './wallet/wallet.module.js';
+import { SettingsModule } from './settings/settings.module.js';
+
 @Module({
   imports: [
     FavoritesModule,
@@ -30,6 +32,7 @@ import { WalletModule } from './wallet/wallet.module.js';
     ReturnsModule,
     WalletModule,
     CashModule,
+    SettingsModule,
     ConfigModule.forRoot({ isGlobal: true }),
     JwtModule.registerAsync({
       global: true,
