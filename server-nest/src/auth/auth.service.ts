@@ -288,7 +288,14 @@ export class AuthService {
       where: { email: email.toLowerCase() },
     });
 
-    if (!user) return FORGOT_PASSWORD_RESPONSE;
+    if (!user) {
+      // The answer is the same for every email, so the log is the only place that says "no account"
+      // (and it does not hold the email)
+      this.logger.warn(
+        'A password reset was asked for an email that has no account',
+      );
+      return FORGOT_PASSWORD_RESPONSE;
+    }
 
     // Only the hash of the token is stored: a database leak does not leak working links
     const rawToken = randomBytes(32).toString('hex');
@@ -304,11 +311,12 @@ export class AuthService {
 
     // A failed email must not change the answer: it would reveal which emails exist
     try {
-      await this.mail.sendEmail({
+      const info = await this.mail.sendEmail({
         to: user.email,
         subject: 'Reset your password',
         body: this.resetPasswordEmail(user.name, resetLink),
       });
+      this.logger.log(`Reset email sent to user ${user.id}: ${info?.response}`);
     } catch (error) {
       this.logger.error(
         `Could not send the reset email to user ${user.id}: ${(error as Error).message}`,
