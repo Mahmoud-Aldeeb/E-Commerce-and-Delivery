@@ -61,7 +61,8 @@ export default async function Footer() {
   return (
     <footer className="mt-16 border-t border-line bg-surface">
       <div className="container-page py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
+        {/* The contact column is a little wider: the e-mail address did not fit in an equal column and broke in the middle */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[1.1fr_1fr_1fr_1fr_1.4fr]">
           {/* Brand */}
           <div>
             <Logo />
