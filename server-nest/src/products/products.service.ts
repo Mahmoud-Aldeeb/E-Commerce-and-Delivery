@@ -32,6 +32,10 @@ const STOCK_FROM_VARIANTS =
 const STOCK_WHEN_VARIANTS_REMOVED =
   'You removed every variant: set the stock of the product, because the old total belonged to the variants';
 
+// A list without a `limit` used to return EVERY product: one request that reads and sends the whole
+// table. The biggest page the API allows is the default now, so a forgotten `limit` stays cheap
+const DEFAULT_LIMIT = 50;
+
 @Injectable()
 export class ProductsService {
   constructor(private prisma: PrismaService) {}
@@ -197,7 +201,7 @@ export class ProductsService {
     size,
     color,
     sort,
-    limit,
+    limit = DEFAULT_LIMIT,
     page = 1,
   }: GetProductsQueryDto) {
     const where: Prisma.ProductWhereInput = {};
@@ -235,8 +239,8 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         orderBy: this.getOrderBy(sort),
-        take: limit, // undefined = no limit
-        skip: limit ? (page - 1) * limit : undefined,
+        take: limit,
+        skip: (page - 1) * limit,
         include: LIST_INCLUDE,
       }),
       this.prisma.product.count({ where }),
@@ -246,7 +250,7 @@ export class ProductsService {
       products: products.map((product) => toPublicProduct(product)),
       total,
       page,
-      pages: limit ? Math.max(1, Math.ceil(total / limit)) : 1,
+      pages: Math.max(1, Math.ceil(total / limit)),
     };
   }
 

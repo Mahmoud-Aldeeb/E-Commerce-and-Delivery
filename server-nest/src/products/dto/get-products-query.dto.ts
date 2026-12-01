@@ -81,7 +81,7 @@ export class GetProductsQueryDto {
   @ApiPropertyOptional({
     example: 12,
     description:
-      'Products per page (1 to 50). Without it, all matches are returned',
+      'Products per page (1 to 50). Without it, the first 50 are returned',
   })
   @IsOptional()
   @Type(() => Number)

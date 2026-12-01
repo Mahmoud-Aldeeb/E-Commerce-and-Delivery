@@ -217,3 +217,16 @@ describe('the brand and the material on a real database', () => {
     });
   });
 });
+
+describe('the page size on a real database', () => {
+  it('gives at most 50 products when no limit is asked, and says there are more pages', async () => {
+    for (let index = 1; index <= 51; index++) {
+      await makeProduct(db.prisma, `bulk-${index}`, { stock: 1 });
+    }
+
+    const result = await service().getProducts({} as never);
+
+    expect(result.products).toHaveLength(50);
+    expect(result).toMatchObject({ total: 51, page: 1, pages: 2 });
+  });
+});
