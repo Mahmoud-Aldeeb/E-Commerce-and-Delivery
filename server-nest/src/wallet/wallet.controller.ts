@@ -27,7 +27,7 @@ export class WalletController {
     summary: 'The balance of my store wallet and its history, newest first',
   })
   @ApiOkResponse({
-    description: '{ balance, transactions, total, page, pages } (dollars)',
+    description: '{ balance, transactions, total, page, pages } (EGP)',
   })
   getWallet(@CurrentUser() user: AuthUser, @Query() query: PaginationQueryDto) {
     return this.walletService.getWallet(user.id, query);

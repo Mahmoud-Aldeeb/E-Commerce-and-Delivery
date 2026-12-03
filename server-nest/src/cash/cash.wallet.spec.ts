@@ -33,14 +33,12 @@ function setup() {
   const prisma = {
     deliveryPartner: {
       findMany: vi.fn().mockResolvedValue([]),
-      findUnique: vi
-        .fn()
-        .mockResolvedValue({
-          id: 'd1',
-          name: 'Omar',
-          phone: '0100',
-          isActive: true,
-        }),
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'd1',
+        name: 'Omar',
+        phone: '0100',
+        isActive: true,
+      }),
     },
     order: {
       aggregate: vi
@@ -122,7 +120,7 @@ describe('cash with the store wallet', () => {
     expect(error).toBeInstanceOf(BadRequestException);
     expect(error).toHaveProperty(
       'message',
-      'This courier owes $70.00. You cannot record more than that',
+      'This courier owes EGP 70.00. You cannot record more than that',
     );
     expect(prisma.cashSettlement.create).not.toHaveBeenCalled();
   });

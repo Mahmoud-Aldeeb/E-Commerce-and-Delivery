@@ -39,4 +39,16 @@ export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
     `TRUNCATE TABLE ${names} RESTART IDENTITY CASCADE`,
   );
+
+  // The row of the store settings is part of the schema: an order cannot be priced without it.
+  // These numbers (1.99 delivery, free above 20, 8% tax) are what the expected totals of the
+  // tests are worked out with: a fixture, not the numbers of the store
+  await prisma.storeSettings.create({
+    data: {
+      id: 'store',
+      deliveryFeeMinor: 199,
+      freeDeliveryThresholdMinor: 2000,
+      taxRateBps: 800,
+    },
+  });
 }

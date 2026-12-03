@@ -456,7 +456,7 @@ describe('recordSettlement', () => {
     expect(error).toBeInstanceOf(BadRequestException);
     expect(error).toHaveProperty(
       'message',
-      'This courier owes $60.00. You cannot record more than that',
+      'This courier owes EGP 60.00. You cannot record more than that',
     );
     expect(prisma.cashSettlement.create).not.toHaveBeenCalled();
   });

@@ -4,7 +4,7 @@ import {
   type OrderEmailData,
 } from './email-templates.js';
 
-// 2 watches: 20 + 1.99 delivery + 1.60 tax = $23.59
+// 2 watches: 20 + 1.99 delivery + 1.60 tax = EGP 23.59
 const order = (overrides: Partial<OrderEmailData> = {}): OrderEmailData => ({
   number: '#A1B2C3D4',
   customerName: 'Mona',
@@ -31,10 +31,10 @@ describe('the confirmation email with the store wallet', () => {
   it('a cash order says what the wallet paid and what to pay the courier', () => {
     const html = orderConfirmationEmail(order({ walletAmountUsed: 5 }));
 
-    expect(html).toContain('$5.00 was paid from your store wallet');
-    expect(html).toContain('Pay $18.59 in cash');
+    expect(html).toContain('EGP 5.00 was paid from your store wallet');
+    expect(html).toContain('Pay EGP 18.59 in cash');
     expect(html).toContain('Paid from your wallet');
-    expect(html).toContain('-$5.00');
+    expect(html).toContain('-EGP 5.00');
     expect(html).toContain('goes back to your wallet');
   });
 
@@ -43,7 +43,9 @@ describe('the confirmation email with the store wallet', () => {
       order({ paymentMethod: 'card', walletAmountUsed: 5 }),
     );
 
-    expect(html).toContain('$5.00 from your store wallet and $18.59 by card');
+    expect(html).toContain(
+      'EGP 5.00 from your store wallet and EGP 18.59 by card',
+    );
     expect(html).toContain('a card payment is refunded in full');
   });
 
@@ -59,7 +61,7 @@ describe('the confirmation email with the store wallet', () => {
   it('a cash order without the wallet does not change', () => {
     const html = orderConfirmationEmail(order());
 
-    expect(html).toContain('Pay $23.59 in cash');
+    expect(html).toContain('Pay EGP 23.59 in cash');
     expect(html.toLowerCase()).not.toContain('wallet');
   });
 

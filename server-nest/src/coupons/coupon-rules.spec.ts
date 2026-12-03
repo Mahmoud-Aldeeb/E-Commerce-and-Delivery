@@ -160,7 +160,7 @@ describe('evaluateCoupon', () => {
       evaluateCoupon(rule({ minSubtotal: 50 }), context({ subtotal: 49.99 })),
     ).toEqual({
       ok: false,
-      message: 'This code needs an order of at least $50.00',
+      message: 'This code needs an order of at least EGP 50.00',
     });
     expect(
       evaluateCoupon(rule({ minSubtotal: 50 }), context({ subtotal: 50 })).ok,

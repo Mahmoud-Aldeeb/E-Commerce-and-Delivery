@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { calculateTotals, roundToCents } from '../orders/order-pricing.js';
+import { loadStoreSettings } from '../settings/load-store-settings.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   evaluateCoupon,
@@ -104,9 +105,11 @@ export class CouponsService {
     }
 
     const applied = await this.resolve(userId, dto.code, itemsTotal);
+    // The same numbers the order will use: the delivery fee and the tax are the store settings
+    const rates = await loadStoreSettings(this.prisma);
     return {
       coupon: { code: applied.code, type: applied.type, value: applied.value },
-      totals: calculateTotals(itemsTotal, applied.discount),
+      totals: calculateTotals(rates, itemsTotal, applied.discount),
     };
   }
 

@@ -55,6 +55,16 @@ function setup() {
       groupBy: vi.fn().mockResolvedValue([]),
     },
     product: { findMany: vi.fn() },
+    // 1.99 delivery, free above 20, 8% tax: the totals of the `validate` test are worked out with them
+    storeSettings: {
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'store',
+        deliveryFeeMinor: 199,
+        freeDeliveryThresholdMinor: 2000,
+        taxRateBps: 800,
+        updatedAt: new Date(),
+      }),
+    },
   };
   return { service: new CouponsService(prisma as never), prisma };
 }

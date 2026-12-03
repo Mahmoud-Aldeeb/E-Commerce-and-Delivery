@@ -70,7 +70,7 @@ export function evaluateCoupon(
   }
   if (coupon.minSubtotal !== null && subtotal < coupon.minSubtotal) {
     return fail(
-      `This code needs an order of at least $${coupon.minSubtotal.toFixed(2)}`,
+      `This code needs an order of at least EGP ${coupon.minSubtotal.toFixed(2)}`,
     );
   }
 

@@ -36,24 +36,24 @@ describe('orderConfirmationEmail', () => {
     expect(html).toContain('#A1B2C3D4');
     expect(html).toContain('Hi Ali,');
     expect(html).toContain('Smart Fitness Watch');
-    expect(html).toContain('$59.99');
+    expect(html).toContain('EGP 59.99');
     expect(html).toContain('Yoga Mat');
-    expect(html).toContain('$43.98'); // 2 x 21.99
+    expect(html).toContain('EGP 43.98'); // 2 x 21.99
   });
 
   it('shows the totals, and "Free" when delivery costs nothing', () => {
     const html = orderConfirmationEmail(order);
 
-    expect(html).toContain('$103.97');
-    expect(html).toContain('$8.32');
-    expect(html).toContain('$112.29');
+    expect(html).toContain('EGP 103.97');
+    expect(html).toContain('EGP 8.32');
+    expect(html).toContain('EGP 112.29');
     expect(html).toContain('Free');
   });
 
   it('shows the delivery fee when there is one', () => {
     const html = orderConfirmationEmail({ ...order, deliveryFee: 1.99 });
 
-    expect(html).toContain('$1.99');
+    expect(html).toContain('EGP 1.99');
     expect(html).not.toContain('Free');
   });
 
@@ -67,7 +67,7 @@ describe('orderConfirmationEmail', () => {
   it('tells a cash customer how much to give the courier', () => {
     const html = orderConfirmationEmail({ ...order, paymentMethod: 'cash' });
 
-    expect(html).toContain('Pay $112.29 in cash');
+    expect(html).toContain('Pay EGP 112.29 in cash');
     expect(html).not.toContain('Paid by card');
   });
 
@@ -110,7 +110,7 @@ describe('orderConfirmationEmail', () => {
     const withCoupon = orderConfirmationEmail({ ...order, discount: 10 });
 
     expect(withCoupon).toContain('Discount');
-    expect(withCoupon).toContain('-$10.00');
+    expect(withCoupon).toContain('-EGP 10.00');
     expect(orderConfirmationEmail(order)).not.toContain('Discount');
   });
 });

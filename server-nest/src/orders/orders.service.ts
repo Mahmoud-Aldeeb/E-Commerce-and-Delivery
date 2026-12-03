@@ -39,9 +39,11 @@ import {
 } from '../wallet/wallet.ledger.js';
 import {
   isBelowCardMinimum,
+  MIN_CARD_PAYMENT,
   splitPayment,
   toCents,
 } from '../wallet/wallet-rules.js';
+import { loadStoreSettings } from '../settings/load-store-settings.js';
 
 // Card orders stay hidden until Stripe confirms the payment
 export const HIDE_UNPAID_CARD_ORDERS: Prisma.OrderWhereInput = {
@@ -171,8 +173,13 @@ export class OrdersService {
       ? await this.coupons.resolve(userId, dto.couponCode, itemsTotal)
       : null;
 
+    // The delivery fee, the free-delivery amount and the tax are the settings of the store (the
+    // database), read now: an order is priced with the numbers of the moment it is placed
+    const rates = await loadStoreSettings(this.prisma);
+
     // The prices, the fees and the rounding live in order-pricing.ts (and are tested there)
     const { subtotal, discount, deliveryFee, tax, total } = calculateTotals(
+      rates,
       itemsTotal,
       coupon?.discount ?? 0,
     );
@@ -202,7 +209,7 @@ export class OrdersService {
 
     if (isCard && isBelowCardMinimum(split.remaining)) {
       throw new BadRequestException(
-        'A card payment cannot be under $0.50. Pay the rest in cash, or do not use the wallet',
+        `A card payment cannot be under EGP ${MIN_CARD_PAYMENT.toFixed(2)}. Pay the rest in cash, or do not use the wallet`,
       );
     }
 
@@ -281,7 +288,7 @@ export class OrdersService {
         line_items: [
           {
             price_data: {
-              currency: 'usd',
+              currency: 'egp',
               product_data: { name: 'Order payment' },
               // Only what the wallet does not pay goes to the card
               unit_amount: toCents(split.remaining),

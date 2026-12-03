@@ -219,7 +219,7 @@ describe('the cash on a real database', () => {
     expect(tooMuch).toBeInstanceOf(BadRequestException);
     expect(tooMuch).toHaveProperty(
       'message',
-      'This courier owes $20.30. You cannot record more than that',
+      'This courier owes EGP 20.30. You cannot record more than that',
     );
 
     const recorded = await service.recordSettlement('admin1', 'd1', {

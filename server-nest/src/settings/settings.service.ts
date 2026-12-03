@@ -1,24 +1,15 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateStoreSettingsDto } from './dto/update-store-settings.dto.js';
+import { loadStoreSettings, STORE_ROW_ID } from './load-store-settings.js';
 import { toRow, toView, type StoreSettingsView } from './settings-rules.js';
-
-// The migration creates this row and the database refuses any other id
-const STORE_ROW_ID = 'store';
 
 @Injectable()
 export class SettingsService {
   constructor(private prisma: PrismaService) {}
 
-  async getStore(): Promise<StoreSettingsView> {
-    const row = await this.prisma.storeSettings.findUnique({
-      where: { id: STORE_ROW_ID },
-    });
-    // No made-up numbers: a customer must never pay a fee that nobody chose
-    if (!row) {
-      throw new InternalServerErrorException('Store settings are missing');
-    }
-    return toView(row);
+  getStore(): Promise<StoreSettingsView> {
+    return loadStoreSettings(this.prisma);
   }
 
   async updateStore(dto: UpdateStoreSettingsDto): Promise<StoreSettingsView> {

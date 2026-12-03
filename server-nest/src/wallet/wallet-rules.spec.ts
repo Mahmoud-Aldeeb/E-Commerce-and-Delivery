@@ -82,11 +82,11 @@ describe('isBelowCardMinimum', () => {
   it.each([
     [0, false], // nothing is left to pay by card
     [0.01, true],
-    [0.49, true],
-    [0.5, false],
-    [0.51, false],
+    [9.99, true],
+    [10, false],
+    [10.01, false],
     [23.59, false],
-  ])('says %j dollars is below the card minimum: %j', (amount, expected) => {
+  ])('says %j pounds is below the card minimum: %j', (amount, expected) => {
     expect(isBelowCardMinimum(amount)).toBe(expected);
   });
 });

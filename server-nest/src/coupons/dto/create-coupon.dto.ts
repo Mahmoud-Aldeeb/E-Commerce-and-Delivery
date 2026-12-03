@@ -39,7 +39,8 @@ export class CreateCouponDto {
 
   @ApiProperty({
     example: 10,
-    description: 'PERCENT: above 0 and up to 100. FIXED: the dollars taken off',
+    description:
+      'PERCENT: above 0 and up to 100. FIXED: the pounds (EGP) taken off',
   })
   @IsNumber(
     { maxDecimalPlaces: 2 },

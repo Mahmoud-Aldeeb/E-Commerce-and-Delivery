@@ -101,6 +101,17 @@ function setup(
   };
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue({ phone }) },
+    // The settings of these tests: 1.99 delivery, free above 20, 8% tax. The totals below are
+    // worked out with them (they are a fixture, not the numbers of the store)
+    storeSettings: {
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'store',
+        deliveryFeeMinor: 199,
+        freeDeliveryThresholdMinor: 2000,
+        taxRateBps: 800,
+        updatedAt: new Date(),
+      }),
+    },
     product: { findMany: vi.fn().mockResolvedValue(products) },
     order: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
@@ -257,7 +268,7 @@ describe('createOrder: payment', () => {
         line_items: [
           {
             price_data: {
-              currency: 'usd',
+              currency: 'egp',
               product_data: { name: 'Order payment' },
               unit_amount: 2359, // 23.59 dollars, in cents
             },

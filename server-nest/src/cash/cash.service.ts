@@ -41,7 +41,7 @@ const LEDGER_ORDERS_LIMIT = 300; // the list of orders; the totals always count 
 const MY_SETTLEMENTS_LIMIT = 10;
 const FUTURE_TOLERANCE_MS = 5 * 60_000; // two clocks never agree exactly
 
-const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const pounds = (cents: number) => `EGP ${(cents / 100).toFixed(2)}`;
 
 // What the courier took from the hand of the customer: the total minus what the wallet paid
 const collectedOf = (
@@ -238,7 +238,7 @@ export class CashService {
       throw new BadRequestException('This courier owes nothing right now');
     if (amountCents > owedCents) {
       throw new BadRequestException(
-        `This courier owes ${dollars(owedCents)}. You cannot record more than that`,
+        `This courier owes ${pounds(owedCents)}. You cannot record more than that`,
       );
     }
 

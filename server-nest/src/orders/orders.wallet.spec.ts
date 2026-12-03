@@ -78,6 +78,17 @@ function setup(balanceCents = 1000) {
       }),
     },
     product: { findMany: vi.fn().mockResolvedValue([watch]) },
+    // The settings of these tests: 1.99 delivery, free above 20, 8% tax. The totals below are
+    // worked out with them (they are a fixture, not the numbers of the store)
+    storeSettings: {
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'store',
+        deliveryFeeMinor: 199,
+        freeDeliveryThresholdMinor: 2000,
+        taxRateBps: 800,
+        updatedAt: new Date(),
+      }),
+    },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
   };
   const sessionsCreate = vi
@@ -212,7 +223,7 @@ describe('createOrder with the store wallet', () => {
         line_items: [
           {
             price_data: {
-              currency: 'usd',
+              currency: 'egp',
               product_data: { name: 'Order payment' },
               unit_amount: 1859, // 23.59 - 5.00, in cents
             },
@@ -272,7 +283,7 @@ describe('createOrder with the store wallet', () => {
     },
   );
 
-  it('refuses a card part under 50 cents, which a card payment cannot take', async () => {
+  it('refuses a card part under the card minimum, which a card payment cannot take', async () => {
     const { service, prisma, sessionsCreate } = setup(2350); // 9 cents are left to pay
 
     const error = await failureOf(
@@ -285,7 +296,7 @@ describe('createOrder with the store wallet', () => {
     expect(error).toBeInstanceOf(BadRequestException);
     expect(error).toHaveProperty(
       'message',
-      'A card payment cannot be under $0.50. Pay the rest in cash, or do not use the wallet',
+      'A card payment cannot be under EGP 10.00. Pay the rest in cash, or do not use the wallet',
     );
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(sessionsCreate).not.toHaveBeenCalled();

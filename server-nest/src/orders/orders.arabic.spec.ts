@@ -54,14 +54,22 @@ function setup(product: Record<string, unknown>) {
   };
   const prisma = {
     user: {
-      findUnique: vi
-        .fn()
-        .mockResolvedValue({
-          phone: '+20 101 234 5678',
-          walletBalanceCents: 0,
-        }),
+      findUnique: vi.fn().mockResolvedValue({
+        phone: '+20 101 234 5678',
+        walletBalanceCents: 0,
+      }),
     },
     product: { findMany: vi.fn().mockResolvedValue([product]) },
+    // 1.99 delivery, free above 20, 8% tax: a fixture, like in the other order tests
+    storeSettings: {
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'store',
+        deliveryFeeMinor: 199,
+        freeDeliveryThresholdMinor: 2000,
+        taxRateBps: 800,
+        updatedAt: new Date(),
+      }),
+    },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
   };
   const service = new OrdersService(

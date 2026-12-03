@@ -10,6 +10,10 @@ const ESCAPES: Record<string, string> = {
 const escapeHtml = (value: unknown): string =>
   String(value ?? '').replace(/[&<>"']/g, (char) => ESCAPES[char]);
 
+// Prices in the emails: "EGP 1,250.00", the way the shop shows them
+const money = (value: number) =>
+  `EGP ${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 const chunk = <T>(items: T[], size: number): T[][] => {
   const rows: T[][] = [];
   for (let i = 0; i < items.length; i += size)
@@ -67,8 +71,8 @@ const dealCell = (p: DealProduct): string => `
       <div style="padding: 10px;">
         <p style="margin: 0; font-size: 13px; font-weight: 600; color: #111827;">${escapeHtml(p.name)}</p>
         <p style="margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #16a34a;">
-          $${p.price.toFixed(2)}
-          ${p.originalPrice && p.originalPrice > p.price ? `<span style="font-size: 11px; color: #9ca3af; text-decoration: line-through; margin-left: 4px;">$${p.originalPrice.toFixed(2)}</span>` : ''}
+          ${money(p.price)}
+          ${p.originalPrice && p.originalPrice > p.price ? `<span style="font-size: 11px; color: #9ca3af; text-decoration: line-through; margin-left: 4px;">${money(p.originalPrice)}</span>` : ''}
         </p>
       </div>
     </div>
@@ -102,7 +106,6 @@ export function monthlyOffersEmail(
 // ---------- Order confirmation ----------
 
 const BRAND = 'Cartly';
-const money = (value: number) => `$${value.toFixed(2)}`;
 
 export interface OrderEmailItem {
   name: string;
