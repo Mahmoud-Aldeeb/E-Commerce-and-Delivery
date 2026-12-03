@@ -10,8 +10,8 @@ import { OrdersService } from './orders.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -116,18 +116,18 @@ function setup(
     order: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
   };
-  const sessionsCreate = vi
-    .fn()
-    .mockResolvedValue({ url: 'https://stripe.test/pay' });
-  const stripe = {
-    client: { checkout: { sessions: { create: sessionsCreate } } },
-  };
+  // Starting a payment: the page where the customer pays, and the id Paymob gives the payment
+  const sessionsCreate = vi.fn().mockResolvedValue({
+    url: 'https://pay.test/checkout',
+    paymobOrderId: '555',
+  });
+  const paymob = { createCheckout: sessionsCreate };
   const inngest = { send: vi.fn().mockResolvedValue(undefined) };
   const coupons = { resolve: vi.fn() };
 
   const service = new OrdersService(
     prisma as never,
-    stripe as never,
+    paymob as never,
     inngest as never,
     {} as never,
     coupons as never,
@@ -250,7 +250,7 @@ describe('createOrder: the totals', () => {
 });
 
 describe('createOrder: payment', () => {
-  it('sends a card order to Stripe for exactly the total, and does not take the stock yet', async () => {
+  it('starts the payment of a card order for exactly the total, saves the order WITH its reference, and does not take the stock yet', async () => {
     const { service, tx, sessionsCreate, inngest } = setup();
 
     const result = await service.createOrder(
@@ -261,26 +261,57 @@ describe('createOrder: payment', () => {
 
     expect(sessionsCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        mode: 'payment',
-        success_url: 'https://shop.example/orders/o1?clearCart=true',
-        cancel_url: 'https://shop.example/checkout',
-        metadata: { orderId: 'o1' },
-        line_items: [
-          {
-            price_data: {
-              currency: 'egp',
-              product_data: { name: 'Order payment' },
-              unit_amount: 2359, // 23.59 dollars, in cents
-            },
-            quantity: 1,
-          },
-        ],
+        amountMinor: 2359, // 23.59 pounds, in piastres
+        description: 'Order payment',
+        redirectionUrl: expect.stringMatching(
+          /^https:\/\/shop\.example\/orders\/[0-9a-f-]{36}\?clearCart=true$/,
+        ),
       }),
     );
-    expect(result).toEqual({ url: 'https://stripe.test/pay' });
-    // The stock is taken when Stripe confirms the payment (the webhook)
+    // The reference of the payment and the id the payment was asked with are saved with the order
+    const [{ reference, redirectionUrl }] = sessionsCreate.mock.calls[0];
+    expect(redirectionUrl).toContain(`/orders/${reference}?`);
+    expect(tx.order.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        id: reference,
+        paymentRef: '555',
+        paymentMethod: 'card',
+        isPaid: false,
+      }),
+    });
+    expect(result).toEqual({ url: 'https://pay.test/checkout' });
+    // The stock is taken when the payment arrives (the webhook)
     expect(tx.product.updateMany).not.toHaveBeenCalled();
     expect(inngest.send).not.toHaveBeenCalled();
+  });
+
+  it('saves nothing when the payment cannot start', async () => {
+    const { service, tx, prisma, sessionsCreate } = setup();
+    sessionsCreate.mockRejectedValue(new Error('Paymob is down'));
+
+    const error = await failureOf(
+      service.createOrder(
+        'u1',
+        makeDto({ paymentMethod: 'card' }),
+        'https://shop.example',
+      ),
+    );
+
+    expect(error).toHaveProperty('message', 'Paymob is down');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(tx.order.create).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the payment of a cash order, and gives it no reference', async () => {
+    const { service, tx, sessionsCreate } = setup();
+
+    await service.createOrder('u1', makeDto());
+
+    expect(sessionsCreate).not.toHaveBeenCalled();
+    const { data } = tx.order.create.mock.calls[0][0] as {
+      data: Record<string, unknown>;
+    };
+    expect(data).not.toHaveProperty('paymentRef');
   });
 
   it('takes the stock of a cash order at once and sends the events', async () => {

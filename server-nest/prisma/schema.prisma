@@ -106,6 +106,7 @@ model Order {
   deliveredAt       DateTime? // when the order became "Delivered" (the cash accounting counts by it)
   isPaid            Boolean?         @default(false)
   paymentIntentId String? // Stripe payment, saved by the webhook: it is needed to refund
+  paymentRef                String?  @unique // the id of the payment of this order at the payment provider (Paymob): saved when the card payment starts, it is how a payment finds its order
   refundId        String? // Stripe refund
   refundStatus    String? // "refunded" | "pending" | "failed". null = no refund involved
   discount        Float   @default(0) // what the coupon took off the items (subtotal is BEFORE it)

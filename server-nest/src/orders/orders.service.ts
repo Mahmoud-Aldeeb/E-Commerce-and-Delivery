@@ -6,7 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { StripeService } from '../stripe/stripe.service.js';
+import { randomUUID } from 'crypto';
+import { PaymobService } from '../paymob/paymob.service.js';
 import { InngestService } from '../inngest/inngest.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
@@ -45,7 +46,7 @@ import {
 } from '../wallet/wallet-rules.js';
 import { loadStoreSettings } from '../settings/load-store-settings.js';
 
-// Card orders stay hidden until Stripe confirms the payment
+// Card orders stay hidden until the payment is confirmed
 export const HIDE_UNPAID_CARD_ORDERS: Prisma.OrderWhereInput = {
   NOT: [{ paymentMethod: 'card', isPaid: false }],
 };
@@ -66,7 +67,7 @@ export class OrdersService {
 
   constructor(
     private prisma: PrismaService,
-    private stripe: StripeService,
+    private paymob: PaymobService,
     private inngest: InngestService,
     private cancellation: OrderCancellationService,
     private coupons: CouponsService,
@@ -88,7 +89,12 @@ export class OrdersService {
     // The courier calls the customer: no phone number, no order
     const customer = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { phone: true, walletBalanceCents: true },
+      select: {
+        name: true,
+        email: true,
+        phone: true,
+        walletBalanceCents: true,
+      },
     });
     if (!customer?.phone) {
       throw new BadRequestException(
@@ -213,12 +219,39 @@ export class OrdersService {
       );
     }
 
+    // A card order starts its payment BEFORE it is saved, and is saved WITH the reference of that
+    // payment: a payment that arrives can always find its order. If the payment cannot start,
+    // nothing is saved. The id is chosen here because the payment needs it as its reference
+    const orderId = randomUUID();
+    const checkout = isCard
+      ? await this.paymob.createCheckout({
+          // Only what the wallet does not pay goes to the card
+          amountMinor: toCents(split.remaining),
+          reference: orderId,
+          description: 'Order payment',
+          customer: {
+            name: customer.name,
+            email: customer.email,
+            phone: customer.phone,
+          },
+          address: {
+            street: shippingAddress.address,
+            city: shippingAddress.city,
+            state: shippingAddress.state,
+          },
+          redirectionUrl: `${origin}/orders/${orderId}?clearCart=true`,
+        })
+      : null;
+
     let order: Order;
     try {
       // The order, its stock and its wallet money are saved together: all of them happen, or none
       order = await this.prisma.$transaction(async (tx) => {
         const created = await tx.order.create({
           data: {
+            ...(checkout
+              ? { id: orderId, paymentRef: checkout.paymobOrderId }
+              : {}),
             userId,
             items: orderItems,
             shippingAddress: { ...shippingAddress },
@@ -281,26 +314,10 @@ export class OrdersService {
       throw error;
     }
 
-    if (isCard) {
-      const session = await this.stripe.client.checkout.sessions.create({
-        success_url: `${origin}/orders/${order.id}?clearCart=true`,
-        cancel_url: `${origin}/checkout`,
-        line_items: [
-          {
-            price_data: {
-              currency: 'egp',
-              product_data: { name: 'Order payment' },
-              // Only what the wallet does not pay goes to the card
-              unit_amount: toCents(split.remaining),
-            },
-            quantity: 1,
-          },
-        ],
-        mode: 'payment',
-        metadata: { orderId: order.id },
-      });
-
-      return { url: session.url };
+    // A card order goes to the page of the payment. It takes its stock and its wallet money when the
+    // payment arrives (the webhook), so a checkout that is abandoned never holds anything
+    if (checkout) {
+      return { url: checkout.url };
     }
     await this.emitEvents([
       ...[...new Set(orderItems.map((item) => item.product))].map(

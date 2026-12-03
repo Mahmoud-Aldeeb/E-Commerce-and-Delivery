@@ -163,6 +163,7 @@ export const OrderScalarFieldEnum = {
   deliveredAt: 'deliveredAt',
   isPaid: 'isPaid',
   paymentIntentId: 'paymentIntentId',
+  paymentRef: 'paymentRef',
   refundId: 'refundId',
   refundStatus: 'refundStatus',
   discount: 'discount',

@@ -6,8 +6,8 @@ import { OrdersService } from './orders.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -91,17 +91,16 @@ function setup(balanceCents = 1000) {
     },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
   };
-  const sessionsCreate = vi
-    .fn()
-    .mockResolvedValue({ url: 'https://stripe.test/pay' });
-  const stripe = {
-    client: { checkout: { sessions: { create: sessionsCreate } } },
-  };
+  const sessionsCreate = vi.fn().mockResolvedValue({
+    url: 'https://pay.test/checkout',
+    paymobOrderId: '555',
+  });
+  const paymob = { createCheckout: sessionsCreate };
   const inngest = { send: vi.fn().mockResolvedValue(undefined) };
 
   const service = new OrdersService(
     prisma as never,
-    stripe as never,
+    paymob as never,
     inngest as never,
     {} as never,
     { resolve: vi.fn() } as never,
@@ -220,16 +219,7 @@ describe('createOrder with the store wallet', () => {
 
     expect(sessionsCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        line_items: [
-          {
-            price_data: {
-              currency: 'egp',
-              product_data: { name: 'Order payment' },
-              unit_amount: 1859, // 23.59 - 5.00, in cents
-            },
-            quantity: 1,
-          },
-        ],
+        amountMinor: 1859, // 23.59 - 5.00, in piastres
       }),
     );
     expect(tx.order.create).toHaveBeenCalledWith({
@@ -238,13 +228,14 @@ describe('createOrder with the store wallet', () => {
         walletAmountUsed: 5,
         finalAmountPaid: 18.59,
         isPaid: false,
+        paymentRef: '555',
       }),
     });
-    // The webhook takes both when Stripe confirms the payment: an abandoned checkout holds nothing
+    // The webhook takes both when Paymob confirms the payment: an abandoned checkout holds nothing
     expect(tx.user.updateMany).not.toHaveBeenCalled();
     expect(tx.product.updateMany).not.toHaveBeenCalled();
     expect(inngest.send).not.toHaveBeenCalled();
-    expect(result).toEqual({ url: 'https://stripe.test/pay' });
+    expect(result).toEqual({ url: 'https://pay.test/checkout' });
   });
 
   it('refuses to use an empty wallet, and saves nothing', async () => {

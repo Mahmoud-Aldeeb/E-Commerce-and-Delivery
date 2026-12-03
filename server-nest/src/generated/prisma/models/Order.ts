@@ -60,6 +60,7 @@ export type OrderMinAggregateOutputType = {
   deliveredAt: Date | null
   isPaid: boolean | null
   paymentIntentId: string | null
+  paymentRef: string | null
   refundId: string | null
   refundStatus: string | null
   discount: number | null
@@ -85,6 +86,7 @@ export type OrderMaxAggregateOutputType = {
   deliveredAt: Date | null
   isPaid: boolean | null
   paymentIntentId: string | null
+  paymentRef: string | null
   refundId: string | null
   refundStatus: string | null
   discount: number | null
@@ -114,6 +116,7 @@ export type OrderCountAggregateOutputType = {
   deliveredAt: number
   isPaid: number
   paymentIntentId: number
+  paymentRef: number
   refundId: number
   refundStatus: number
   discount: number
@@ -161,6 +164,7 @@ export type OrderMinAggregateInputType = {
   deliveredAt?: true
   isPaid?: true
   paymentIntentId?: true
+  paymentRef?: true
   refundId?: true
   refundStatus?: true
   discount?: true
@@ -186,6 +190,7 @@ export type OrderMaxAggregateInputType = {
   deliveredAt?: true
   isPaid?: true
   paymentIntentId?: true
+  paymentRef?: true
   refundId?: true
   refundStatus?: true
   discount?: true
@@ -215,6 +220,7 @@ export type OrderCountAggregateInputType = {
   deliveredAt?: true
   isPaid?: true
   paymentIntentId?: true
+  paymentRef?: true
   refundId?: true
   refundStatus?: true
   discount?: true
@@ -331,6 +337,7 @@ export type OrderGroupByOutputType = {
   deliveredAt: Date | null
   isPaid: boolean | null
   paymentIntentId: string | null
+  paymentRef: string | null
   refundId: string | null
   refundStatus: string | null
   discount: number
@@ -383,6 +390,7 @@ export type OrderWhereInput = {
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   isPaid?: Prisma.BoolNullableFilter<"Order"> | boolean | null
   paymentIntentId?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentRef?: Prisma.StringNullableFilter<"Order"> | string | null
   refundId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundStatus?: Prisma.StringNullableFilter<"Order"> | string | null
   discount?: Prisma.FloatFilter<"Order"> | number
@@ -416,6 +424,7 @@ export type OrderOrderByWithRelationInput = {
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isPaid?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRef?: Prisma.SortOrderInput | Prisma.SortOrder
   refundId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -433,6 +442,7 @@ export type OrderOrderByWithRelationInput = {
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  paymentRef?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -465,7 +475,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   deliveryPartner?: Prisma.XOR<Prisma.DeliveryPartnerNullableScalarRelationFilter, Prisma.DeliveryPartnerWhereInput> | null
   coupon?: Prisma.XOR<Prisma.CouponNullableScalarRelationFilter, Prisma.CouponWhereInput> | null
   returnRequests?: Prisma.ReturnRequestListRelationFilter
-}, "id">
+}, "id" | "paymentRef">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -485,6 +495,7 @@ export type OrderOrderByWithAggregationInput = {
   deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isPaid?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRef?: Prisma.SortOrderInput | Prisma.SortOrder
   refundId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -522,6 +533,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   isPaid?: Prisma.BoolNullableWithAggregatesFilter<"Order"> | boolean | null
   paymentIntentId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  paymentRef?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   refundId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   refundStatus?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   discount?: Prisma.FloatWithAggregatesFilter<"Order"> | number
@@ -549,6 +561,7 @@ export type OrderCreateInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -581,6 +594,7 @@ export type OrderUncheckedCreateInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -609,6 +623,7 @@ export type OrderUpdateInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -641,6 +656,7 @@ export type OrderUncheckedUpdateInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -671,6 +687,7 @@ export type OrderCreateManyInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -698,6 +715,7 @@ export type OrderUpdateManyMutationInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -726,6 +744,7 @@ export type OrderUncheckedUpdateManyInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -765,6 +784,7 @@ export type OrderCountOrderByAggregateInput = {
   deliveredAt?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   paymentIntentId?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
   refundStatus?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -800,6 +820,7 @@ export type OrderMaxOrderByAggregateInput = {
   deliveredAt?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   paymentIntentId?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
   refundStatus?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -825,6 +846,7 @@ export type OrderMinOrderByAggregateInput = {
   deliveredAt?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
   paymentIntentId?: Prisma.SortOrder
+  paymentRef?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
   refundStatus?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -1011,6 +1033,7 @@ export type OrderCreateWithoutUserInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1041,6 +1064,7 @@ export type OrderUncheckedCreateWithoutUserInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1100,6 +1124,7 @@ export type OrderScalarWhereInput = {
   deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   isPaid?: Prisma.BoolNullableFilter<"Order"> | boolean | null
   paymentIntentId?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentRef?: Prisma.StringNullableFilter<"Order"> | string | null
   refundId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundStatus?: Prisma.StringNullableFilter<"Order"> | string | null
   discount?: Prisma.FloatFilter<"Order"> | number
@@ -1127,6 +1152,7 @@ export type OrderCreateWithoutDeliveryPartnerInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1157,6 +1183,7 @@ export type OrderUncheckedCreateWithoutDeliveryPartnerInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1211,6 +1238,7 @@ export type OrderCreateWithoutCouponInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1242,6 +1270,7 @@ export type OrderUncheckedCreateWithoutCouponInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1295,6 +1324,7 @@ export type OrderCreateWithoutReturnRequestsInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1326,6 +1356,7 @@ export type OrderUncheckedCreateWithoutReturnRequestsInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1369,6 +1400,7 @@ export type OrderUpdateWithoutReturnRequestsInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1400,6 +1432,7 @@ export type OrderUncheckedUpdateWithoutReturnRequestsInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1428,6 +1461,7 @@ export type OrderCreateManyUserInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1455,6 +1489,7 @@ export type OrderUpdateWithoutUserInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1485,6 +1520,7 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1514,6 +1550,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1542,6 +1579,7 @@ export type OrderCreateManyDeliveryPartnerInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1569,6 +1607,7 @@ export type OrderUpdateWithoutDeliveryPartnerInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1599,6 +1638,7 @@ export type OrderUncheckedUpdateWithoutDeliveryPartnerInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1628,6 +1668,7 @@ export type OrderUncheckedUpdateManyWithoutDeliveryPartnerInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1657,6 +1698,7 @@ export type OrderCreateManyCouponInput = {
   deliveredAt?: Date | string | null
   isPaid?: boolean | null
   paymentIntentId?: string | null
+  paymentRef?: string | null
   refundId?: string | null
   refundStatus?: string | null
   discount?: number
@@ -1683,6 +1725,7 @@ export type OrderUpdateWithoutCouponInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1714,6 +1757,7 @@ export type OrderUncheckedUpdateWithoutCouponInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1743,6 +1787,7 @@ export type OrderUncheckedUpdateManyWithoutCouponInput = {
   deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPaid?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1802,6 +1847,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   deliveredAt?: boolean
   isPaid?: boolean
   paymentIntentId?: boolean
+  paymentRef?: boolean
   refundId?: boolean
   refundStatus?: boolean
   discount?: boolean
@@ -1836,6 +1882,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   deliveredAt?: boolean
   isPaid?: boolean
   paymentIntentId?: boolean
+  paymentRef?: boolean
   refundId?: boolean
   refundStatus?: boolean
   discount?: boolean
@@ -1868,6 +1915,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   deliveredAt?: boolean
   isPaid?: boolean
   paymentIntentId?: boolean
+  paymentRef?: boolean
   refundId?: boolean
   refundStatus?: boolean
   discount?: boolean
@@ -1900,6 +1948,7 @@ export type OrderSelectScalar = {
   deliveredAt?: boolean
   isPaid?: boolean
   paymentIntentId?: boolean
+  paymentRef?: boolean
   refundId?: boolean
   refundStatus?: boolean
   discount?: boolean
@@ -1911,7 +1960,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "items" | "shippingAddress" | "paymentMethod" | "subtotal" | "deliveryFee" | "tax" | "total" | "status" | "statusHistory" | "deliveryPartnerId" | "deliveryOtp" | "liveLocation" | "deliveredAt" | "isPaid" | "paymentIntentId" | "refundId" | "refundStatus" | "discount" | "couponId" | "couponCode" | "walletAmountUsed" | "finalAmountPaid" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "items" | "shippingAddress" | "paymentMethod" | "subtotal" | "deliveryFee" | "tax" | "total" | "status" | "statusHistory" | "deliveryPartnerId" | "deliveryOtp" | "liveLocation" | "deliveredAt" | "isPaid" | "paymentIntentId" | "paymentRef" | "refundId" | "refundStatus" | "discount" | "couponId" | "couponCode" | "walletAmountUsed" | "finalAmountPaid" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   deliveryPartner?: boolean | Prisma.Order$deliveryPartnerArgs<ExtArgs>
@@ -1956,6 +2005,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     deliveredAt: Date | null
     isPaid: boolean | null
     paymentIntentId: string | null
+    paymentRef: string | null
     refundId: string | null
     refundStatus: string | null
     discount: number
@@ -2409,6 +2459,7 @@ export interface OrderFieldRefs {
   readonly deliveredAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly isPaid: Prisma.FieldRef<"Order", 'Boolean'>
   readonly paymentIntentId: Prisma.FieldRef<"Order", 'String'>
+  readonly paymentRef: Prisma.FieldRef<"Order", 'String'>
   readonly refundId: Prisma.FieldRef<"Order", 'String'>
   readonly refundStatus: Prisma.FieldRef<"Order", 'String'>
   readonly discount: Prisma.FieldRef<"Order", 'Float'>

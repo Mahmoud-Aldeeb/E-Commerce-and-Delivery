@@ -1,3 +1,4 @@
+import { PaymobModule } from './paymob/paymob.module.js';
 import { CashModule } from './cash/cash.module.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -50,6 +51,7 @@ import { SettingsModule } from './settings/settings.module.js';
     CategoriesModule,
     OrdersModule,
     StripeModule,
+    PaymobModule,
     InngestModule,
     AddressesModule,
     DeliveryModule,
