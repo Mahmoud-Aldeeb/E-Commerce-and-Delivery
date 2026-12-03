@@ -1,7 +1,8 @@
 import type { Lang } from "./config";
 
 // Which digits the Arabic pages show: "latn" is 123 (like English), "arab" is ١٢٣.
-// This is the ONE place to change it. A price is "$12.50" and a percent "25%" in both languages.
+// This is the ONE place to change it. A price is "EGP 12.50" in English and "12.50 ج.م" in Arabic,
+// and a percent "25%" in both languages.
 // Codes a person reads out or types (order numbers, delivery codes, phone numbers, coupons)
 // are never formatted here: they stay as they are
 export type ArabicDigits = "latn" | "arab";
@@ -23,17 +24,18 @@ export function createFormatter(
     maximumFractionDigits: 1,
   });
   const integer = new Intl.NumberFormat(locale);
-  // The dollar sign comes first in BOTH languages: "$12.50". The prices never change with the digits
-  const dollars = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  // The number of a price always has Latin digits and "," for thousands, whatever the digits of the page
+  const pounds = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
-  const dollarsCompact = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  const poundsCompact = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
+  // The currency comes before the number in English and after it in Arabic
+  const withCurrency = (amount: string): string =>
+    lang === "ar" ? `${amount} ج.م` : `EGP ${amount}`;
   // Arabic names the month ("15 نوفمبر 2026"): its "medium" style is only digits
   const dateStyle = lang === "ar" ? "long" : "medium";
   const date = new Intl.DateTimeFormat(locale, { dateStyle });
@@ -46,11 +48,12 @@ export function createFormatter(
   const percentSign = lang === "ar" && digits === "arab" ? "٪" : "%";
 
   return {
-    /** Dollars: "$12.50" */
+    /** Pounds: "EGP 12.50" or "12.50 ج.م" */
     price: (value: number | null | undefined): string =>
-      dollars.format(value ?? 0),
-    /** Dollars without useless zeros: "$20" (a threshold, a round price) */
-    priceCompact: (value: number): string => dollarsCompact.format(value),
+      withCurrency(pounds.format(value ?? 0)),
+    /** Pounds without useless zeros: "EGP 1,000" (a threshold, a round price) */
+    priceCompact: (value: number): string =>
+      withCurrency(poundsCompact.format(value)),
     /** A whole number: a count, a stock, a quantity */
     number: (value: number): string => integer.format(value),
     /** One decimal: a rating like "4.5" */

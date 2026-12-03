@@ -5,7 +5,7 @@ import { getAlternates } from "@/lib/i18n/alternates";
 import { cityList, isolate } from "@/lib/i18n/content";
 import { renderRich } from "@/lib/i18n/rich";
 import { getI18n } from "@/lib/i18n/server";
-import { DELIVERY_FEE, TAX_RATE } from "@/lib/pricing";
+import { getStoreSettings } from "@/lib/server/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,6 +21,7 @@ const link = "font-medium text-primary-700 hover:underline";
 export default async function TermsPage() {
   const { lang, t, format } = await getI18n();
   const name = siteConfig.name;
+  const rates = await getStoreSettings();
 
   return (
     <InfoPage
@@ -43,9 +44,9 @@ export default async function TermsPage() {
           items={[
             t("terms.prices1"),
             t("terms.prices2", {
-              tax: format.percent(Math.round(TAX_RATE * 100)),
-              fee: format.price(DELIVERY_FEE),
-              threshold: format.price(siteConfig.freeDeliveryThreshold),
+              tax: format.percent(rates.taxRatePercent),
+              fee: format.price(rates.deliveryFee),
+              threshold: format.price(rates.freeDeliveryThreshold),
             }),
             t("terms.prices3"),
             t("terms.prices4"),

@@ -1,5 +1,5 @@
 import { BadgeCheckIcon, MapPinIcon, ShieldCheckIcon, TruckIcon } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { getStoreSettings } from "@/lib/server/settings";
 import { getI18n } from "@/lib/i18n/server";
 
 const ITEMS = [
@@ -11,7 +11,8 @@ const ITEMS = [
 
 export default async function Features() {
   const { t, format } = await getI18n();
-  const amount = format.priceCompact(siteConfig.freeDeliveryThreshold);
+  const rates = await getStoreSettings();
+  const amount = format.priceCompact(rates.freeDeliveryThreshold);
 
   return (
     <section aria-label={t("home.features.label")} className="py-6">

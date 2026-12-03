@@ -2,7 +2,7 @@
 
 import { TruckIcon, XIcon } from "lucide-react";
 import { useFormat, useT } from "@/components/i18n/i18n-provider";
-import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/components/settings/store-settings-provider";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
 
 // Dismissed for the current browser session only
@@ -18,6 +18,7 @@ export default function AnnouncementBar() {
   const dismissed = useLocalStore(dismissedStore);
   const t = useT();
   const format = useFormat();
+  const rates = useStoreSettings();
 
   if (dismissed) return null;
 
@@ -27,7 +28,7 @@ export default function AnnouncementBar() {
         <TruckIcon className="size-4 shrink-0" />
         <span>
           {t("announcement.freeDelivery", {
-            amount: format.priceCompact(siteConfig.freeDeliveryThreshold),
+            amount: format.priceCompact(rates.freeDeliveryThreshold),
           })}
         </span>
       </div>

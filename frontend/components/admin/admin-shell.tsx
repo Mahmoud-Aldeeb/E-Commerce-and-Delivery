@@ -13,6 +13,7 @@ import {
   PackageSearchIcon,
   ShoppingBagIcon,
   StarIcon,
+  SettingsIcon,
   StoreIcon,
   TagIcon,
   TruckIcon,
@@ -42,6 +43,7 @@ const NAV: NavItem[] = [
   { href: "/admin/returns", label: "Returns", icon: Undo2Icon },
   { href: "/admin/delivery-partners", label: "Delivery partners", icon: TruckIcon },
   { href: "/admin/cash", label: "Cash", icon: BanknoteIcon },
+  { href: "/admin/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 const itemClass = "flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors";

@@ -53,8 +53,6 @@ const AR: Record<string, string> = {
   "Your wallet is empty": "محفظتك فارغة",
   "Your wallet does not cover this order: choose how to pay the rest":
     "محفظتك لا تغطي هذا الطلب: اختر كيف تدفع الباقي",
-  "A card payment cannot be under $0.50. Pay the rest in cash, or do not use the wallet":
-    "لا يمكن أن تقل الدفعة بالبطاقة عن 0.50$. ادفع الباقي نقدًا، أو لا تستخدم المحفظة",
   "Your wallet balance changed. Please check it and try again":
     "تغيّر رصيد محفظتك. تحقق منه وحاول مرة أخرى",
 
@@ -124,8 +122,13 @@ const AR: Record<string, string> = {
 // The name stays as the API wrote it (the English name of the product)
 const PATTERNS: [RegExp, (match: RegExpMatchArray) => string][] = [
   [
-    /^This code needs an order of at least \$(.+)$/,
-    (m) => `هذا الكود يتطلب طلبًا لا يقل عن $${m[1]}`,
+    /^This code needs an order of at least EGP (.+)$/,
+    (m) => `هذا الكود يتطلب طلبًا لا يقل عن ${m[1]} ج.م`,
+  ],
+  [
+    /^A card payment cannot be under EGP (.+)\. Pay the rest in cash, or do not use the wallet$/,
+    (m) =>
+      `لا يمكن أن تقل الدفعة بالبطاقة عن ${m[1]} ج.م. ادفع الباقي نقدًا، أو لا تستخدم المحفظة`,
   ],
   [/^Only (\d+) left of "(.+)"$/, (m) => `متبقي ${m[1]} فقط من «${m[2]}»`],
   [/^"(.+)" was just sold out$/, (m) => `نفد «${m[1]}» للتو`],

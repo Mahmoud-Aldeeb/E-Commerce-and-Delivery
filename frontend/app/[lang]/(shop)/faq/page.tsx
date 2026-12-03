@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { Faq, InfoPage } from "@/components/info/info-page";
-import { siteConfig, storeInfo } from "@/config/site";
+import { storeInfo } from "@/config/site";
 import { getAlternates } from "@/lib/i18n/alternates";
 import { cityList } from "@/lib/i18n/content";
 import { renderRich } from "@/lib/i18n/rich";
 import { getI18n } from "@/lib/i18n/server";
-import { DELIVERY_FEE, TAX_RATE } from "@/lib/pricing";
+import { getStoreSettings } from "@/lib/server/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,7 +21,7 @@ const link = "font-medium text-primary-700 hover:underline";
 
 export default async function FaqPage() {
   const { lang, t, format } = await getI18n();
-
+  const rates = await getStoreSettings();
   // The links inside the answers: the dictionary marks them, for example <wallet>My wallet</wallet>
   const links = {
     wallet: (text: string) => <Link href="/wallet" className={link}>{text}</Link>,
@@ -42,9 +42,9 @@ export default async function FaqPage() {
         </Faq>
         <Faq question={t("faq.q2")}>
           {t("faq.a2", {
-            fee: format.price(DELIVERY_FEE),
-            threshold: format.price(siteConfig.freeDeliveryThreshold),
-            tax: format.percent(Math.round(TAX_RATE * 100)),
+            fee: format.price(rates.deliveryFee),
+            threshold: format.price(rates.freeDeliveryThreshold),
+            tax: format.percent(rates.taxRatePercent),
           })}
         </Faq>
         <Faq question={t("faq.q3")}>{t("faq.a3")}</Faq>

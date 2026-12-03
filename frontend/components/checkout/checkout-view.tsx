@@ -26,6 +26,7 @@ import { productKeys } from "@/lib/queries/products";
 import { walletBalanceOptions, walletKeys } from "@/lib/queries/wallet";
 import type { CartItem, Order } from "@/types";
 import { useAuth } from "@/context/auth-context";
+import { useStoreSettings } from "@/components/settings/store-settings-provider";
 
 // The API answers with { url } for card payments and { order } for the others
 interface PlaceOrderResponse {
@@ -38,6 +39,7 @@ export default function CheckoutView() {
   // The localized router sends the customer to "/ar/orders/<id>" in the Arabic site
   const router = useLocalizedRouter();
   const queryClient = useQueryClient();
+  const rates = useStoreSettings();
   const {
     items,
     selectedItems,
@@ -73,14 +75,14 @@ export default function CheckoutView() {
     null;
 
   // Only the ticked lines are ordered, so only they are priced
-  const totals = calculateTotals(selectedTotal, coupon.discount);
+  const totals = calculateTotals(rates, selectedTotal, coupon.discount);
 
   // How the wallet and the rest share the total. Derived on every render: a coupon, or a change of
   // what is ticked, moves the numbers without any effect to keep them in step
   const walletBalance = walletQuery.data ?? 0;
   const walletOn = useWallet && walletBalance > 0;
   const split = splitPayment(totals.total, walletBalance, walletOn);
-  // A card cannot take a rest under $0.50: cash is shown as chosen instead, and the page says why
+  // A card cannot take a rest under the card minimum: cash is shown as chosen instead, and the page says why
   const cardTooSmall = !split.coversAll && isBelowCardMinimum(split.remaining);
   const method: PaymentMethod = cardTooSmall && paymentMethod === "card" ? "cash" : paymentMethod;
 

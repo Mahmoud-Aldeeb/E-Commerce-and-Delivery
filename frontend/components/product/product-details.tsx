@@ -6,7 +6,7 @@ import Link from "@/components/i18n/link";
 import { MinusIcon, PlusIcon, ShoppingCartIcon, TruckIcon } from "lucide-react";
 import { useFormat, useLang, useT } from "@/components/i18n/i18n-provider";
 import RatingStars from "@/components/ui/rating-stars";
-import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/components/settings/store-settings-provider";
 import { useCart } from "@/context/cart-context";
 import { keyOf, lineKey } from "@/lib/cart-line";
 import { discountPercent } from "@/lib/format";
@@ -39,6 +39,7 @@ export default function ProductDetails({
   const t = useT();
   const lang = useLang();
   const format = useFormat();
+  const rates = useStoreSettings();
   const [localQuantity, setLocalQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(product.image);
   const [size, setSize] = useState("");
@@ -341,7 +342,7 @@ export default function ProductDetails({
         <ul className="mt-6 space-y-2 rounded-card border border-line bg-canvas p-4 text-sm text-ink-soft">
           <li className="flex items-center gap-2">
             <TruckIcon className="size-4 text-primary-700" />
-            {t("product.freeDelivery", { amount: format.priceCompact(siteConfig.freeDeliveryThreshold) })}
+            {t("product.freeDelivery", { amount: format.priceCompact(rates.freeDeliveryThreshold) })}
           </li>
           <li className="flex items-center gap-2">
             <TruckIcon className="size-4 text-primary-700" />

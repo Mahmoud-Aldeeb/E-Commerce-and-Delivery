@@ -214,7 +214,7 @@ export const enServer = {
     account2: "You are responsible for what happens under your account.",
     account3: "We may suspend an account that is used to abuse the store.",
     sPrices: "Products and prices",
-    prices1: "Prices are in US dollars (USD).",
+    prices1: "Prices are in Egyptian pounds (EGP).",
     prices2:
       "At checkout we add tax of {tax} and a delivery fee of {fee}. Delivery is free when the subtotal of the order is above {threshold}.",
     prices3:
@@ -231,7 +231,7 @@ export const enServer = {
       "If an item sells out, or your wallet balance is no longer enough, before the payment of a card order is confirmed, we cancel the order automatically and refund what you paid.",
     sWallet: "Store wallet",
     wallet1:
-      "The store wallet is store credit in US dollars. You can use it only in this store, and it cannot be withdrawn as cash.",
+      "The store wallet is store credit in Egyptian pounds (EGP). You can use it only in this store, and it cannot be withdrawn as cash.",
     wallet2:
       "Money gets into your wallet when you choose to have a refund sent to it, and when what your wallet paid for an order is given back. Every movement is shown in My wallet.",
     wallet3:

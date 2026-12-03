@@ -2,7 +2,7 @@ import type { Address } from "@/types";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD", // the API charges in USD
+  currency: "EGP", // the API charges in EGP
 });
 
 export const formatPrice = (value: number | null | undefined): string =>

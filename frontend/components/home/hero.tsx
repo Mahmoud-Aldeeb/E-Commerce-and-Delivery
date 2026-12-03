@@ -1,7 +1,7 @@
 import Link from "@/components/i18n/link";
 import { ArrowRightIcon, BikeIcon, CheckIcon, MapPinIcon } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { getI18n } from "@/lib/i18n/server";
+import { getStoreSettings } from "@/lib/server/settings";
 
 const STEPS = ["stepPlaced", "stepPacked", "stepOnTheWay", "stepDelivered"] as const;
 const activeStep = 2; // index of the current step in the preview
@@ -54,6 +54,7 @@ async function TrackingPreview() {
 }
 
 export default async function Hero() {
+  const rates = await getStoreSettings();
   const { t, format } = await getI18n();
 
   return (
@@ -61,7 +62,7 @@ export default async function Hero() {
       <div className="grid items-center gap-10 px-6 py-12 sm:px-10 lg:grid-cols-2 lg:py-16">
         <div>
           <span className="badge badge-primary">
-            {t("home.hero.eyebrow", { amount: format.priceCompact(siteConfig.freeDeliveryThreshold) })}
+            {t("home.hero.eyebrow", { amount: format.priceCompact(rates.freeDeliveryThreshold) })}
           </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
             {t("home.hero.title")}

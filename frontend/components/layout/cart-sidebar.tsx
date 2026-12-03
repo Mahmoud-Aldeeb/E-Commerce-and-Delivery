@@ -12,7 +12,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useFormat, useLang, useT } from "@/components/i18n/i18n-provider";
-import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/components/settings/store-settings-provider";
 import { useCart } from "@/context/cart-context";
 import { keyOf, lineImage, maxQuantity, variantLabel } from "@/lib/cart-line";
 import { optionLabel, productName } from "@/lib/i18n/content";
@@ -36,6 +36,7 @@ export default function CartSidebar() {
   const lang = useLang();
   const t = useT();
   const format = useFormat();
+  const rates = useStoreSettings();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // While the drawer is open: Escape closes it, the page behind does not scroll,
@@ -65,10 +66,10 @@ export default function CartSidebar() {
   const leftOut = items.length - selectedItems.length;
 
   // The delivery fee depends on what is ordered, so everything here uses the selected lines
-  const totals = calculateTotals(selectedTotal);
+  const totals = calculateTotals(rates, selectedTotal);
   const hasFreeDelivery = totals.deliveryFee === 0;
-  const remainingForFree = Math.max(siteConfig.freeDeliveryThreshold - selectedTotal, 0.01);
-  const progress = Math.min((selectedTotal / siteConfig.freeDeliveryThreshold) * 100, 100);
+  const remainingForFree = Math.max(rates.freeDeliveryThreshold - selectedTotal, 0.01);
+  const progress = Math.min((selectedTotal / rates.freeDeliveryThreshold) * 100, 100);
   const close = () => setIsCartOpen(false);
 
   return (

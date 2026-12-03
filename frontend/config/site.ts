@@ -1,17 +1,14 @@
 import {
   ArmchairIcon,
-  BadgeCheckIcon,
   ClockIcon,
   DumbbellIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
   PuzzleIcon,
-  ShieldCheckIcon,
   ShirtIcon,
   SmartphoneIcon,
   SparklesIcon,
-  TruckIcon,
 } from "lucide-react";
 import { SiFacebook, SiInstagram, SiX } from "@icons-pack/react-simple-icons";
 
@@ -20,8 +17,6 @@ import { SiFacebook, SiInstagram, SiX } from "@icons-pack/react-simple-icons";
 export const siteConfig = {
   name: "Cartly",
   tagline: "Everything you need, delivered to your door",
-  // Must match the API rule: orders above this subtotal get free delivery
-  freeDeliveryThreshold: 20,
   // Public address of the web app (with https://). Used by the sitemap, robots.txt and link previews
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
@@ -65,38 +60,6 @@ export const categoriesData = [
   { slug: "sports-outdoors", name: "Sports & Outdoors", icon: DumbbellIcon },
   { slug: "toys-games", name: "Toys & Games", icon: PuzzleIcon },
 ];
-
-export const heroSectionData = {
-  eyebrow: `Free delivery on orders over $${siteConfig.freeDeliveryThreshold}`,
-  title: siteConfig.tagline,
-  description:
-    "Shop electronics, fashion, home essentials and more. Follow every order live on the map and pay the way you prefer.",
-  primaryCta: { label: "Shop now", href: "/products" },
-  secondaryCta: { label: "See today's deals", href: "/deals" },
-  // Only things the store really does
-  features: [
-    {
-      icon: TruckIcon,
-      title: "Free delivery",
-      desc: `On orders over $${siteConfig.freeDeliveryThreshold}`,
-    },
-    {
-      icon: MapPinIcon,
-      title: "Live tracking",
-      desc: "Follow your order on the map",
-    },
-    {
-      icon: ShieldCheckIcon,
-      title: "Secure checkout",
-      desc: "Pay by card or on delivery",
-    },
-    {
-      icon: BadgeCheckIcon,
-      title: "Verified delivery",
-      desc: "Confirmed with a one-time code",
-    },
-  ],
-};
 
 export const footerData = {
   brand: {

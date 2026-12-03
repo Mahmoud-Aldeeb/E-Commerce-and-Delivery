@@ -1,14 +1,23 @@
-import { siteConfig } from "@/config/site";
-
-// These two must match the order rules in the API (api: src/orders/order-pricing.ts)
-export const DELIVERY_FEE = 1.99;
-export const TAX_RATE = 0.08;
+// The numbers of the store that decide the price of an order. They are the admin's settings (the API
+// keeps them in the database): the shop reads them, it never holds a number of its own
+export interface StoreSettings {
+  /** The delivery fee, in EGP */
+  deliveryFee: number;
+  /** An order ABOVE this amount (after the discount) gets free delivery, in EGP */
+  freeDeliveryThreshold: number;
+  /** The tax in percent: 14 = 14% */
+  taxRatePercent: number;
+}
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
-// Same formulas as the API, so the page shows the number the customer will really pay.
-// Delivery and tax work on what is left AFTER the discount
-export function calculateTotals(rawSubtotal: number, rawDiscount = 0) {
+// Same formulas as the API (server-nest/src/orders/order-pricing.ts), so the page shows the number
+// the customer will really pay. Delivery and tax work on what is left AFTER the discount
+export function calculateTotals(
+  rates: StoreSettings,
+  rawSubtotal: number,
+  rawDiscount = 0,
+) {
   const subtotal = round2(rawSubtotal);
 
   // A discount is never negative, and never more than the items cost
@@ -16,8 +25,8 @@ export function calculateTotals(rawSubtotal: number, rawDiscount = 0) {
   const payable = round2(subtotal - discount);
 
   const deliveryFee =
-    payable > siteConfig.freeDeliveryThreshold ? 0 : DELIVERY_FEE;
-  const tax = round2(payable * TAX_RATE);
+    payable > rates.freeDeliveryThreshold ? 0 : rates.deliveryFee;
+  const tax = round2((payable * rates.taxRatePercent) / 100);
   const total = round2(payable + deliveryFee + tax);
   return { subtotal, discount, deliveryFee, tax, total };
 }

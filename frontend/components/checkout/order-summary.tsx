@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormat, useT } from "@/components/i18n/i18n-provider";
-import { siteConfig } from "@/config/site";
+import { useStoreSettings } from "@/components/settings/store-settings-provider";
 import { renderRich } from "@/lib/i18n/rich";
 import type { calculateTotals } from "@/lib/pricing";
 
@@ -34,9 +34,10 @@ export default function OrderSummary({
 }: OrderSummaryProps) {
   const t = useT();
   const format = useFormat();
+  const rates = useStoreSettings();
   const freeDelivery = totals.deliveryFee === 0;
   // Free delivery depends on what is paid for the items, after the discount
-  const remaining = siteConfig.freeDeliveryThreshold - (totals.subtotal - totals.discount);
+  const remaining = rates.freeDeliveryThreshold - (totals.subtotal - totals.discount);
 
   return (
     <aside className="card h-fit p-5 lg:sticky lg:top-32" aria-label={t("checkout.summary")}>

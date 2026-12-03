@@ -3,8 +3,8 @@
 // The API has the last word: this only makes the page show what the customer will really pay.
 // Everything is counted in cents, so a sum with tiny binary errors never decides "covers everything"
 
-// The smallest card payment Stripe takes in USD
-export const MIN_CARD_PAYMENT = 0.5;
+// The smallest card payment, in EGP. The same number as the API (server-nest/src/wallet/wallet-rules.ts): change both together
+export const MIN_CARD_PAYMENT = 10;
 
 const toCents = (dollars: number) => Math.round(dollars * 100);
 const toDollars = (cents: number) => cents / 100;

@@ -72,7 +72,7 @@ async function ProductContent({ params }: Props) {
       : {}),
     offers: {
       "@type": "Offer",
-      priceCurrency: "USD",
+      priceCurrency: "EGP",
       price: product.price.toFixed(2),
       availability:
         (product.stock ?? 1) > 0
