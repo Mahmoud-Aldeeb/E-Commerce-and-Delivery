@@ -27,8 +27,8 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 let db: TestDatabase;
@@ -48,19 +48,15 @@ afterEach(() => {
 
 const DAY = 86_400_000;
 
-// Only the database is real. Stripe is a fake
 function makeService() {
+  // What Paymob answers to a refund: { outcome, refundId }
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const refundsList = vi.fn().mockResolvedValue({ data: [] });
-  const stripe = {
-    client: { refunds: { create: refundsCreate, list: refundsList } },
-  };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { refund: refundsCreate };
   return {
-    service: new ReturnsService(db.prisma as never, stripe as never),
+    service: new ReturnsService(db.prisma as never, paymob as never),
     refundsCreate,
-    refundsList,
   };
 }
 
@@ -77,7 +73,7 @@ async function seed(
     deliveredAt: new Date(Date.now() - 2 * DAY),
     paymentMethod: 'card',
     isPaid: true,
-    paymentIntentId: 'pi_1',
+    paymentIntentId: '777',
     items: [line('p1', 3, 3.33, 'Shirt')],
     subtotal: 9.99,
     discount: 0,
@@ -235,10 +231,10 @@ describe('completing a return on a real database', () => {
     expect(await stockOf()).toBe(9);
     // 2 of 3 shirts: 6.66 / 9.99 of the 10.79 that can come back = $7.19
     expect(refundsCreate).toHaveBeenCalledTimes(1);
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ payment_intent: 'pi_1', amount: 719 }),
-      { idempotencyKey: `return-refund-${returnRequest.id}` },
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 719,
+    });
     expect(await rowOf(returnRequest.id)).toMatchObject({
       status: 'COMPLETED',
       restocked: true,
@@ -266,10 +262,10 @@ describe('completing a return on a real database', () => {
   it('records a failed refund without failing the completion, and a retry completes it', async () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     await seed();
-    const { service, refundsCreate, refundsList } = makeService();
+    const { service, refundsCreate } = makeService();
     refundsCreate
-      .mockRejectedValueOnce(new Error('Stripe is down'))
-      .mockResolvedValueOnce({ id: 're_2', status: 'succeeded' });
+      .mockResolvedValueOnce({ outcome: 'failed', refundId: null })
+      .mockResolvedValueOnce({ outcome: 'refunded', refundId: 're_2' });
     const { returnRequest } = await ask(service);
     await service.approve(returnRequest.id, {} as never);
 
@@ -284,18 +280,14 @@ describe('completing a return on a real database', () => {
 
     await service.retryRefund(returnRequest.id);
 
-    expect(refundsList).toHaveBeenCalledWith({
-      payment_intent: 'pi_1',
-      limit: 100,
-    });
     expect(await rowOf(returnRequest.id)).toMatchObject({
       refundStatus: 'refunded',
       refundId: 're_2',
     });
-    // The same idempotency key both times
-    expect(refundsCreate.mock.calls.map((call) => call[1])).toEqual([
-      { idempotencyKey: `return-refund-${returnRequest.id}` },
-      { idempotencyKey: `return-refund-${returnRequest.id}` },
+    // The same payment and the same amount both times
+    expect(refundsCreate.mock.calls.map((call) => call[0])).toEqual([
+      { transactionId: '777', amountMinor: 719 },
+      { transactionId: '777', amountMinor: 719 },
     ]);
   });
 
@@ -314,7 +306,7 @@ describe('completing a return on a real database', () => {
       deliveredAt: new Date(Date.now() - DAY),
       paymentMethod: 'card',
       isPaid: true,
-      paymentIntentId: 'pi_1',
+      paymentIntentId: '777',
       items: [
         {
           ...line('p1', 2, 10, 'Shirt'),
@@ -346,10 +338,10 @@ describe('completing a return on a real database', () => {
     ]);
     expect(await stockOf()).toBe(10);
     // The whole order came back: everything that can come back, the delivery stays
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 2160 }),
-      expect.anything(),
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2160,
+    });
   });
 });
 
@@ -364,7 +356,7 @@ describe('the admin lists on a real database', () => {
     const completed = await ask(service);
     await service.approve(approved.returnRequest.id, {} as never);
     await service.approve(completed.returnRequest.id, {} as never);
-    refundsCreate.mockRejectedValueOnce(new Error('Stripe is down'));
+    refundsCreate.mockResolvedValueOnce({ outcome: 'failed', refundId: null });
     await service.complete(completed.returnRequest.id, {
       restock: false,
     } as never);

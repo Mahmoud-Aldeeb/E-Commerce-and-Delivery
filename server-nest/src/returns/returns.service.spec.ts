@@ -11,8 +11,8 @@ import { ReturnsService } from './returns.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 // Waits for a call that must fail and gives back the error
@@ -74,7 +74,7 @@ const returnRow = (overrides: Record<string, unknown> = {}) => ({
   walletRefundAmount: 0,
   refundStatus: null,
   adminNote: null,
-  order: { paymentIntentId: 'pi_1' },
+  order: { paymentIntentId: '777' },
   ...overrides,
 });
 
@@ -115,18 +115,16 @@ function setup() {
     },
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
   };
+  // What Paymob answers to a refund: { outcome, refundId }
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const refundsList = vi.fn().mockResolvedValue({ data: [] });
-  const stripe = {
-    client: { refunds: { create: refundsCreate, list: refundsList } },
-  };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { refund: refundsCreate };
 
   vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
-  const service = new ReturnsService(prisma as never, stripe as never);
-  return { service, tx, prisma, refundsCreate, refundsList };
+  const service = new ReturnsService(prisma as never, paymob as never);
+  return { service, tx, prisma, refundsCreate };
 }
 
 // The data a return is saved with, for the tests that only look at some of it
@@ -703,7 +701,7 @@ describe('complete', () => {
       data: expect.objectContaining({
         status: 'COMPLETED',
         restocked: true,
-        refundStatus: null, // Stripe has not answered yet
+        refundStatus: null, // Paymob has not been asked yet
         completedAt: NOW,
       }),
     });
@@ -712,15 +710,18 @@ describe('complete', () => {
       data: { stock: { increment: 1 } },
     });
     expect(tx.user.update).not.toHaveBeenCalled();
-    expect(refundsCreate).toHaveBeenCalledWith(
-      {
-        payment_intent: 'pi_1',
-        amount: 2160, // $21.60 in cents
-        reason: 'requested_by_customer',
-        metadata: { returnId: 'r1', orderId: 'o1' },
+    // The refund is claimed first: only the request that moves it to "pending" asks Paymob
+    expect(prisma.returnRequest.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'r1',
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
       },
-      { idempotencyKey: 'return-refund-r1' },
-    );
+      data: { refundStatus: 'pending' },
+    });
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2160, // 21.60 pounds, in piastres
+    });
     expect(prisma.returnRequest.update).toHaveBeenCalledWith({
       where: { id: 'r1' },
       data: { refundStatus: 'refunded', refundId: 're_1' },
@@ -824,10 +825,10 @@ describe('complete', () => {
       }),
     );
     // 21.60 - 5.00 = 16.60
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 1660 }),
-      { idempotencyKey: 'return-refund-r1' },
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 1660,
+    });
     expect(prisma.returnRequest.update).toHaveBeenCalledWith({
       where: { id: 'r1' },
       data: { refundStatus: 'refunded', refundId: 're_1' },
@@ -886,7 +887,7 @@ describe('complete', () => {
   it('records a failed card refund without failing the completion', async () => {
     const { service, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(approved());
-    refundsCreate.mockRejectedValue(new Error('Stripe is down'));
+    refundsCreate.mockResolvedValue({ outcome: 'failed', refundId: null });
 
     await expect(
       service.complete('r1', { restock: true } as never),
@@ -898,7 +899,7 @@ describe('complete', () => {
     });
   });
 
-  it('records a failed refund when the order has no payment id, and does not call Stripe', async () => {
+  it('records a failed refund when the order has no payment id, and does not call Paymob', async () => {
     const { service, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(
       approved({ order: { paymentIntentId: null } }),
@@ -913,10 +914,10 @@ describe('complete', () => {
     });
   });
 
-  it('records a refund that Stripe says is pending, with its id', async () => {
+  it('records a refund that Paymob says is pending, with its id', async () => {
     const { service, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(approved());
-    refundsCreate.mockResolvedValue({ id: 're_2', status: 'pending' });
+    refundsCreate.mockResolvedValue({ outcome: 'pending', refundId: 're_2' });
 
     await service.complete('r1', { restock: true } as never);
 
@@ -948,56 +949,38 @@ describe('retryRefund', () => {
   const completed = (overrides: Record<string, unknown> = {}) =>
     returnRow({ status: 'COMPLETED', refundStatus: 'failed', ...overrides });
 
-  it('looks for an earlier refund of this return, then refunds with the same key', async () => {
-    const { service, prisma, refundsCreate, refundsList } = setup();
+  it('claims the refund, then refunds the card for exactly the return', async () => {
+    const { service, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(completed());
 
     await service.retryRefund('r1');
 
-    expect(refundsList).toHaveBeenCalledWith({
-      payment_intent: 'pi_1',
-      limit: 100,
+    expect(prisma.returnRequest.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'r1',
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
+      },
+      data: { refundStatus: 'pending' },
     });
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ payment_intent: 'pi_1', amount: 2160 }),
-      { idempotencyKey: 'return-refund-r1' },
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2160,
+    });
     expect(prisma.returnRequest.update).toHaveBeenCalledWith({
       where: { id: 'r1' },
       data: { refundStatus: 'refunded', refundId: 're_1' },
     });
   });
 
-  it('does not refund again when Stripe already has a refund of this return', async () => {
-    const { service, prisma, refundsCreate, refundsList } = setup();
+  it('does not ask Paymob when another request already claimed the refund (a double click)', async () => {
+    const { service, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(completed());
-    refundsList.mockResolvedValue({
-      data: [
-        { id: 're_old', status: 'succeeded', metadata: { returnId: 'r1' } },
-      ],
-    });
+    prisma.returnRequest.updateMany.mockResolvedValue({ count: 0 });
 
     await service.retryRefund('r1');
 
     expect(refundsCreate).not.toHaveBeenCalled();
-    expect(prisma.returnRequest.update).toHaveBeenCalledWith({
-      where: { id: 'r1' },
-      data: { refundStatus: 'refunded', refundId: 're_old' },
-    });
-  });
-
-  it('ignores the refunds of OTHER returns of the same payment', async () => {
-    const { service, prisma, refundsCreate, refundsList } = setup();
-    prisma.returnRequest.findUnique.mockResolvedValue(completed());
-    refundsList.mockResolvedValue({
-      data: [
-        { id: 're_other', status: 'succeeded', metadata: { returnId: 'r2' } },
-      ],
-    });
-
-    await service.retryRefund('r1');
-
-    expect(refundsCreate).toHaveBeenCalledTimes(1);
+    expect(prisma.returnRequest.update).not.toHaveBeenCalled();
   });
 
   it('refunds only the card part of an order the wallet paid in part', async () => {
@@ -1008,10 +991,10 @@ describe('retryRefund', () => {
 
     await service.retryRefund('r1');
 
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 1660 }),
-      expect.anything(),
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 1660,
+    });
   });
 
   it('also retries a return whose refund was never recorded', async () => {

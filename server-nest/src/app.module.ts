@@ -11,7 +11,6 @@ import { AuthModule } from './auth/auth.module.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ProductsModule } from './products/products.module.js';
 import { OrdersModule } from './orders/orders.module.js';
-import { StripeModule } from './stripe/stripe.module.js';
 import { InngestModule } from './inngest/inngest.module.js';
 import { AddressesModule } from './addresses/addresses.module.js';
 import { DeliveryModule } from './delivery/delivery.module.js';
@@ -50,7 +49,6 @@ import { SettingsModule } from './settings/settings.module.js';
     ProductsModule,
     CategoriesModule,
     OrdersModule,
-    StripeModule,
     PaymobModule,
     InngestModule,
     AddressesModule,

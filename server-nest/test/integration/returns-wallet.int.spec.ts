@@ -30,8 +30,8 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../../src/inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -61,26 +61,18 @@ const DAY = 86_400_000;
 function makeServices() {
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const stripe = {
-    client: {
-      refunds: {
-        create: refundsCreate,
-        list: vi.fn().mockResolvedValue({ data: [] }),
-      },
-      checkout: { sessions: { create: vi.fn() } },
-    },
-  };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { refund: refundsCreate, createCheckout: vi.fn() };
   const inngest = { send: vi.fn().mockResolvedValue(undefined) };
   const cancellation = new OrderCancellationService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
   );
   return {
-    returns: new ReturnsService(db.prisma as never, stripe as never),
+    returns: new ReturnsService(db.prisma as never, paymob as never),
     orders: new OrdersService(
       db.prisma as never,
-      stripe as never,
+      paymob as never,
       inngest as never,
       cancellation,
       { resolve: vi.fn() } as never,
@@ -222,7 +214,7 @@ describe('returns refunded to the wallet on a real database', () => {
     await seed({
       paymentMethod: 'card',
       isPaid: true,
-      paymentIntentId: 'pi_1',
+      paymentIntentId: '777',
       walletAmountUsed: 5,
       finalAmountPaid: 7.78,
     });
@@ -242,10 +234,10 @@ describe('returns refunded to the wallet on a real database', () => {
     expect(await balanceOf()).toBe(500);
     // 10.79 - 5.00 = $5.79 to the card, never more than the card paid (7.78)
     expect(refundsCreate).toHaveBeenCalledTimes(1);
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ payment_intent: 'pi_1', amount: 579 }),
-      { idempotencyKey: `return-refund-${returnRequest.id}` },
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 579,
+    });
   });
 
   it('the money of a return can be spent at once: the next order is paid from the wallet', async () => {

@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { StripeService } from '../stripe/stripe.service.js';
+import { PaymobService } from '../paymob/paymob.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { appendStatusHistory } from '../common/utils/status-history.util.js';
 import { pageArgs, pageInfo } from '../common/utils/pagination.util.js';
@@ -33,7 +33,6 @@ import {
   cleanReturnSearch,
   parseLines,
   planReturn,
-  refundStatusOf,
   resolveRefundMethod,
   RETURN_REASON_LABELS,
   RETURN_WINDOW_DAYS,
@@ -77,7 +76,7 @@ const ADMIN_INCLUDE = {
   user: { select: { name: true, email: true, phone: true } },
 } as const satisfies Prisma.ReturnRequestInclude;
 
-// The Stripe id of a refund is for the store: the customer never sees it
+// The Paymob id of a refund is for the store: the customer never sees it
 const CUSTOMER_OMIT = {
   refundId: true,
 } as const satisfies Prisma.ReturnRequestOmit;
@@ -102,7 +101,7 @@ export class ReturnsService {
 
   constructor(
     private prisma: PrismaService,
-    private stripe: StripeService,
+    private paymob: PaymobService,
   ) {}
 
   // ---------- The customer ----------
@@ -424,12 +423,7 @@ export class ReturnsService {
 
     // 2) The card part, after the database has committed
     if (viaCard) {
-      await this.refundCard(
-        row.id,
-        external,
-        row.order.paymentIntentId,
-        row.orderId,
-      );
+      await this.refundCard(row.id, external, row.order.paymentIntentId);
     }
     return this.adminView(id);
   }
@@ -454,13 +448,7 @@ export class ReturnsService {
     }
 
     const external = roundToCents(row.refundAmount - row.walletRefundAmount);
-    await this.refundCard(
-      row.id,
-      external,
-      row.order.paymentIntentId,
-      row.orderId,
-      true,
-    );
+    await this.refundCard(row.id, external, row.order.paymentIntentId);
     return this.adminView(id);
   }
 
@@ -603,65 +591,48 @@ export class ReturnsService {
     }
   }
 
-  // Never throws for a Stripe problem: a failed refund must not undo a return that already happened.
-  // It is recorded, and the admin sees it and can retry. `amount` is only the part for the card.
-  // `lookFirst`: on a retry, look for a refund of THIS return that already exists. The idempotency key
-  // of Stripe is forgotten after 24 hours, and a second partial refund would really be paid
+  // Never throws for a payment problem: a failed refund must not undo a return that already
+  // happened. It is recorded, and the admin sees it and can retry. `amount` is only the part for
+  // the card. Paymob has no idempotency key, so the refund is CLAIMED first: only the request that
+  // moves refundStatus from "not asked" (null) or "failed" to "pending" asks Paymob, so a double
+  // click or two admins can never refund twice
   private async refundCard(
     id: string,
     amount: number,
-    paymentIntentId: string | null,
-    orderId: string,
-    lookFirst = false,
+    transactionId: string | null,
   ): Promise<void> {
     if (amount <= 0) {
       await this.saveRefund(id, null, 'none');
       return;
     }
-    if (!paymentIntentId) {
+    if (!transactionId) {
       this.logger.error(
-        `Return ${id} was paid by card but its order has no payment id: refund it by hand in Stripe`,
+        `Return ${id} must be refunded to the card but its order has no payment id: refund it by hand in Paymob`,
       );
       await this.saveRefund(id, null, 'failed');
       return;
     }
 
-    try {
-      if (lookFirst) {
-        const { data } = await this.stripe.client.refunds.list({
-          payment_intent: paymentIntentId,
-          limit: 100,
-        });
-        const existing = data.find(
-          (refund) => refund.metadata?.returnId === id,
-        );
-        if (existing) {
-          await this.saveRefund(
-            id,
-            existing.id,
-            refundStatusOf(existing.status),
-          );
-          return;
-        }
-      }
-
-      const refund = await this.stripe.client.refunds.create(
-        {
-          payment_intent: paymentIntentId,
-          amount: Math.round(amount * 100),
-          reason: 'requested_by_customer',
-          metadata: { returnId: id, orderId },
-        },
-        // The same key always gives the same refund: a double click can never refund twice
-        { idempotencyKey: `return-refund-${id}` },
+    const claimed = await this.prisma.returnRequest.updateMany({
+      where: {
+        id,
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
+      },
+      data: { refundStatus: 'pending' },
+    });
+    if (claimed.count === 0) {
+      this.logger.warn(
+        `The refund of return ${id} is already being handled: nothing was asked again`,
       );
-      await this.saveRefund(id, refund.id, refundStatusOf(refund.status));
-    } catch (error) {
-      this.logger.error(
-        `Refund failed for return ${id}: ${(error as Error).message}`,
-      );
-      await this.saveRefund(id, null, 'failed');
+      return;
     }
+
+    // "pending" stays when Paymob did not answer clearly: the refund may have gone through
+    const result = await this.paymob.refund({
+      transactionId,
+      amountMinor: toCents(amount),
+    });
+    await this.saveRefund(id, result.refundId, result.outcome);
   }
 
   private saveRefund(id: string, refundId: string | null, status: string) {

@@ -9,7 +9,7 @@ import { FINISHED_STATUSES } from '../common/constants/order-status.constants.js
 import { appendStatusHistory } from '../common/utils/status-history.util.js';
 import type { Order } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { StripeService } from '../stripe/stripe.service.js';
+import { PaymobService } from '../paymob/paymob.service.js';
 import { restoreStock } from './stock.util.js';
 import { creditWallet } from '../wallet/wallet.ledger.js';
 import { toCents } from '../wallet/wallet-rules.js';
@@ -35,21 +35,13 @@ const WHO: Record<CancelledBy, string> = {
 const OUT_OF_STOCK_NOTE =
   'Cancelled automatically: an item sold out before the payment arrived';
 
-const toRefundStatus = (
-  status: string | null,
-): 'refunded' | 'pending' | 'failed' => {
-  if (status === 'succeeded') return 'refunded';
-  if (status === 'failed' || status === 'canceled') return 'failed';
-  return 'pending'; // "pending", "requires_action"
-};
-
 @Injectable()
 export class OrderCancellationService {
   private readonly logger = new Logger(OrderCancellationService.name);
 
   constructor(
     private prisma: PrismaService,
-    private stripe: StripeService,
+    private paymob: PaymobService,
   ) {}
 
   async cancel(
@@ -183,7 +175,7 @@ export class OrderCancellationService {
 
     if (!order.paymentIntentId) {
       this.logger.error(
-        `Order ${order.id} was paid by card but has no payment id: refund it by hand in Stripe`,
+        `Order ${order.id} was paid by card but has no payment id: refund it by hand in Paymob`,
       );
       return {
         order: await this.saveRefund(order.id, null, 'failed'),
@@ -191,31 +183,38 @@ export class OrderCancellationService {
       };
     }
 
-    try {
-      const refund = await this.stripe.client.refunds.create(
-        {
-          payment_intent: order.paymentIntentId,
-          reason: 'requested_by_customer',
-          metadata: { orderId: order.id },
-        },
-        // The same key always gives the same refund: a retry can never refund twice
-        { idempotencyKey: `refund-${order.id}` },
-      );
-
-      const status = toRefundStatus(refund.status);
+    // Paymob has no idempotency key, so the protection is ours: the refund is CLAIMED first. Only the
+    // request that moves refundStatus from "not asked" (null) or "failed" to "pending" asks Paymob:
+    // a double click, two retries at the same moment or a repeated event can never refund twice
+    const claimed = await this.prisma.order.updateMany({
+      where: {
+        id: order.id,
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
+      },
+      data: { refundStatus: 'pending' },
+    });
+    if (claimed.count === 0) {
+      // Somebody asked already: say what the order says now, and ask nothing
+      const current = await this.prisma.order.findUniqueOrThrow({
+        where: { id: order.id },
+      });
       return {
-        order: await this.saveRefund(order.id, refund.id, status),
-        outcome: status,
-      };
-    } catch (error) {
-      this.logger.error(
-        `Refund failed for order ${order.id}: ${(error as Error).message}`,
-      );
-      return {
-        order: await this.saveRefund(order.id, null, 'failed'),
-        outcome: 'failed',
+        order: current,
+        outcome: current.refundStatus === 'refunded' ? 'refunded' : 'pending',
       };
     }
+
+    // The card paid only its part (the wallet paid the rest): that part is what goes back
+    const result = await this.paymob.refund({
+      transactionId: order.paymentIntentId,
+      amountMinor: toCents(order.finalAmountPaid ?? order.total),
+    });
+    // "pending" stays when Paymob did not answer clearly: the refund may have gone through, so
+    // nobody retries it by himself (the admin checks Paymob)
+    return {
+      order: await this.saveRefund(order.id, result.refundId, result.outcome),
+      outcome: result.outcome,
+    };
   }
 
   private saveRefund(orderId: string, refundId: string | null, status: string) {

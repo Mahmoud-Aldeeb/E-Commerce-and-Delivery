@@ -113,9 +113,7 @@ export function applyRateLimits(app: NestExpressApplication) {
       generalLimit,
       MINUTE,
       (req) =>
-        req.path.startsWith('/stripe') ||
-        req.path.startsWith('/paymob') ||
-        req.path.startsWith('/inngest'),
+        req.path.startsWith('/paymob') || req.path.startsWith('/inngest'),
     ),
   );
 }

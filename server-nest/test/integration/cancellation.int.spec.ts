@@ -27,8 +27,9 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 let db: TestDatabase;
@@ -49,16 +50,16 @@ afterEach(() => {
 });
 
 function makeService() {
+  // What Paymob answers to a refund: { outcome, refundId }
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const stripe = { client: { refunds: { create: refundsCreate } } };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { refund: refundsCreate };
   return {
-    service: new OrderCancellationService(db.prisma as never, stripe as never),
+    service: new OrderCancellationService(db.prisma as never, paymob as never),
     refundsCreate,
   };
 }
-
 // An order of 2 units of "p1": 18 are left on the shelf, 20 were there before the order
 async function seed(orderOverrides: Record<string, unknown> = {}) {
   await makeUser(db.prisma, 'u1');
@@ -73,7 +74,9 @@ async function seed(orderOverrides: Record<string, unknown> = {}) {
 const PAID_CARD = {
   paymentMethod: 'card',
   isPaid: true,
-  paymentIntentId: 'pi_1',
+  paymentIntentId: '777',
+  total: 23.59,
+  finalAmountPaid: 23.59,
 };
 
 const stockOf = async () =>
@@ -155,8 +158,8 @@ describe('cancel on a real database', () => {
     await seed(PAID_CARD);
     const { service, refundsCreate } = makeService();
     refundsCreate
-      .mockRejectedValueOnce(new Error('Stripe is down'))
-      .mockResolvedValueOnce({ id: 're_2', status: 'succeeded' });
+      .mockResolvedValueOnce({ outcome: 'failed', refundId: null })
+      .mockResolvedValueOnce({ outcome: 'refunded', refundId: 're_2' });
 
     const cancelled = await service.cancel('o1', { by: 'admin' });
 
@@ -175,10 +178,10 @@ describe('cancel on a real database', () => {
       refundStatus: 'refunded',
       refundId: 're_2',
     });
-    // The same idempotency key both times: Stripe can never refund twice
-    expect(refundsCreate.mock.calls.map((call) => call[1])).toEqual([
-      { idempotencyKey: 'refund-o1' },
-      { idempotencyKey: 'refund-o1' },
+    // The same payment and the same amount both times
+    expect(refundsCreate.mock.calls.map((call) => call[0])).toEqual([
+      { transactionId: '777', amountMinor: 2359 },
+      { transactionId: '777', amountMinor: 2359 },
     ]);
   });
 
@@ -230,5 +233,23 @@ describe('cancel on a real database', () => {
     expect(error).toBeInstanceOf(BadRequestException);
     expect(await stockOf()).toBe(18);
     expect((await orderRow()).status).toBe('Packed');
+  });
+
+  it('refunds ONCE when two retries of a failed refund arrive at the same moment', async () => {
+    await seed({
+      ...PAID_CARD,
+      status: 'Cancelled',
+      refundStatus: 'failed',
+    });
+    const { service, refundsCreate } = makeService();
+
+    await Promise.all([service.retryRefund('o1'), service.retryRefund('o1')]);
+
+    // Only the request that claimed the refund asked Paymob
+    expect(refundsCreate).toHaveBeenCalledTimes(1);
+    expect(await orderRow()).toMatchObject({
+      refundStatus: 'refunded',
+      refundId: 're_1',
+    });
   });
 });

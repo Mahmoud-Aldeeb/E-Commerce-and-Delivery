@@ -12,7 +12,7 @@ import { ConflictException, Logger } from '@nestjs/common';
 import { CashService } from '../../src/cash/cash.service.js';
 import { OrderCancellationService } from '../../src/orders/order-cancellation.service.js';
 import { OrdersService } from '../../src/orders/orders.service.js';
-import { StripeWebhookService } from '../../src/stripe/stripe-webhook.service.js';
+import { PaymobWebhookService } from '../../src/paymob/paymob-webhook.service.js';
 import {
   ADDRESS,
   makeOrder,
@@ -30,8 +30,8 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../../src/inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -58,51 +58,38 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Only the database is real. Stripe, the background jobs and the coupons are fakes
+// Only the database is real. Paymob, the background jobs and the coupons are fakes
 function makeServices() {
-  const sessionsCreate = vi
-    .fn()
-    .mockResolvedValue({ url: 'https://stripe.test/pay' });
-  const sessionsList = vi.fn().mockResolvedValue({ data: [] });
+  const createCheckout = vi.fn().mockResolvedValue({
+    url: 'https://pay.test/checkout',
+    paymobOrderId: '555',
+  });
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const stripe = {
-    client: {
-      checkout: { sessions: { create: sessionsCreate, list: sessionsList } },
-      refunds: { create: refundsCreate },
-    },
-  };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { createCheckout, refund: refundsCreate };
   const inngest = {
     send: vi.fn().mockResolvedValue(undefined),
     sendSafely: vi.fn().mockResolvedValue(undefined),
   };
   const cancellation = new OrderCancellationService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
   );
   const orders = new OrdersService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
     inngest as never,
     cancellation,
     { resolve: vi.fn() } as never,
   );
-  const webhook = new StripeWebhookService(
-    stripe as never,
+  const webhook = new PaymobWebhookService(
     db.prisma as never,
     inngest as never,
-    { get: vi.fn().mockReturnValue('whsec_test') } as never,
+    { get: vi.fn().mockReturnValue('hmac_secret') } as never,
     cancellation,
   );
-  return {
-    orders,
-    webhook,
-    sessionsCreate,
-    sessionsList,
-    refundsCreate,
-    inngest,
-  };
+  return { orders, webhook, createCheckout, refundsCreate, inngest };
 }
 
 // 2 units of "p1" at $10: 20 + 1.99 delivery + 1.60 tax = $23.59
@@ -135,9 +122,17 @@ async function seed(balanceCents: number) {
   await makeProduct(db.prisma, 'p1', { price: 10, stock: 20 });
 }
 
-const paymentSucceeded = {
-  type: 'payment_intent.succeeded',
-  data: { object: { id: 'pi_1' } },
+// The notification of a successful payment of the card part: 18.59 EGP (23.59 - 5.00 of the wallet)
+const payment = {
+  id: 777,
+  success: true,
+  pending: false,
+  is_refunded: false,
+  is_voided: false,
+  has_parent_transaction: false,
+  amount_cents: 1859,
+  currency: 'EGP',
+  order: { id: 555 },
 } as never;
 
 describe('orders with the store wallet on a real database', () => {
@@ -170,7 +165,7 @@ describe('orders with the store wallet on a real database', () => {
 
   it('an order the wallet pays in full is saved as a paid wallet order, and only its total is taken', async () => {
     await seed(5000);
-    const { orders, inngest, sessionsCreate } = makeServices();
+    const { orders, inngest, createCheckout } = makeServices();
 
     await orders.createOrder('u1', dto({ paymentMethod: 'card' }));
 
@@ -185,7 +180,7 @@ describe('orders with the store wallet on a real database', () => {
     expect(await balanceOf()).toBe(2641); // 50.00 - 23.59
     expect(await stockOf()).toBe(18);
     expect(inngest.send).toHaveBeenCalledTimes(1);
-    expect(sessionsCreate).not.toHaveBeenCalled();
+    expect(createCheckout).not.toHaveBeenCalled();
   });
 
   it('cancelling a cash order that used the wallet gives the money and the stock back, and the ledger shows both movements', async () => {
@@ -210,9 +205,9 @@ describe('orders with the store wallet on a real database', () => {
     ]);
   });
 
-  it('a card order takes its wallet money and its stock ONCE, when the payment arrives, even if Stripe tells it six times at the same moment', async () => {
+  it('a card order takes its wallet money and its stock ONCE, when the payment arrives, even if Paymob tells it six times at the same moment', async () => {
     await seed(500);
-    const { orders, webhook, sessionsList } = makeServices();
+    const { orders, webhook } = makeServices();
 
     await orders.createOrder(
       'u1',
@@ -226,17 +221,14 @@ describe('orders with the store wallet on a real database', () => {
       isPaid: false,
       walletAmountUsed: 5,
       finalAmountPaid: 18.59,
+      // The reference of the payment is saved WITH the order: the notification finds it by this
+      paymentRef: '555',
     });
-    // Nothing is held while the customer is on the page of Stripe
+    // Nothing is held while the customer is on the page of the payment
     expect(await balanceOf()).toBe(500);
     expect(await stockOf()).toBe(20);
 
-    sessionsList.mockResolvedValue({
-      data: [{ metadata: { orderId: saved.id } }],
-    });
-    await Promise.all(
-      Array.from({ length: 6 }, () => webhook.handleEvent(paymentSucceeded)),
-    );
+    await Promise.all(Array.from({ length: 6 }, () => webhook.handle(payment)));
 
     expect(await balanceOf()).toBe(0);
     expect(await stockOf()).toBe(18);
@@ -249,22 +241,19 @@ describe('orders with the store wallet on a real database', () => {
 
   it('a card order whose wallet was spent meanwhile is cancelled and refunded when the payment arrives, and the stock and the wallet are left alone', async () => {
     await seed(500);
-    const { orders, webhook, sessionsList, refundsCreate } = makeServices();
+    const { orders, webhook, refundsCreate } = makeServices();
     await orders.createOrder(
       'u1',
       dto({ paymentMethod: 'card' }),
       'https://shop.example',
     );
     const saved = await db.prisma.order.findFirstOrThrow();
-    sessionsList.mockResolvedValue({
-      data: [{ metadata: { orderId: saved.id } }],
-    });
     await db.prisma.user.update({
       where: { id: 'u1' },
       data: { walletBalanceCents: 0 },
     });
 
-    await webhook.handleEvent(paymentSucceeded);
+    await webhook.handle(payment);
 
     expect(
       await db.prisma.order.findUniqueOrThrow({ where: { id: saved.id } }),
@@ -273,7 +262,12 @@ describe('orders with the store wallet on a real database', () => {
       isPaid: true,
       refundStatus: 'refunded',
     });
+    // Only what the card paid goes back to the card
     expect(refundsCreate).toHaveBeenCalledTimes(1);
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 1859,
+    });
     expect(await stockOf()).toBe(20);
     expect(await balanceOf()).toBe(0);
     expect(await db.prisma.walletTransaction.count()).toBe(0);

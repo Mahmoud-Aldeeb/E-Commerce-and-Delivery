@@ -6,8 +6,8 @@ import { OrderCancellationService } from './order-cancellation.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 afterEach(() => {
@@ -35,6 +35,7 @@ const orderRow = (overrides: Record<string, unknown> = {}) => ({
   statusHistory: [],
   items: [{ product: 'p1', quantity: 2 }],
   walletAmountUsed: 5,
+  total: 23.59,
   ...overrides,
 });
 
@@ -55,18 +56,22 @@ function setup(order = orderRow(), cancelled: Record<string, unknown> = {}) {
   };
   const prisma = {
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
-    order: { update: vi.fn().mockResolvedValue({}) },
+    order: {
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      findUniqueOrThrow: vi.fn(),
+    },
   };
   const refundsCreate = vi
     .fn()
-    .mockResolvedValue({ id: 're_1', status: 'succeeded' });
-  const stripe = { client: { refunds: { create: refundsCreate } } };
+    .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+  const paymob = { refund: refundsCreate };
 
   vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
   return {
-    service: new OrderCancellationService(prisma as never, stripe as never),
+    service: new OrderCancellationService(prisma as never, paymob as never),
     tx,
     prisma,
     refundsCreate,
@@ -107,26 +112,23 @@ describe('cancel: the store wallet', () => {
     );
   });
 
-  it('a card order paid partly by the wallet: Stripe gives back the whole charge (the card part), the wallet gets its part', async () => {
+  it('a card order paid partly by the wallet: the card gets back what it paid (its part), the wallet gets its part', async () => {
     const { service, tx, refundsCreate } = setup(
       orderRow({
         paymentMethod: 'card',
         isPaid: true,
-        paymentIntentId: 'pi_1',
+        paymentIntentId: '777',
+        finalAmountPaid: 18.59, // the wallet paid 5.00 of the 23.59
       }),
     );
 
     const result = await service.cancel('o1', { by: 'admin' });
 
-    // No `amount`: the charge was only the card part, and that is what comes back
-    expect(refundsCreate).toHaveBeenCalledWith(
-      {
-        payment_intent: 'pi_1',
-        reason: 'requested_by_customer',
-        metadata: { orderId: 'o1' },
-      },
-      { idempotencyKey: 'refund-o1' },
-    );
+    // The card gets back only what it paid: the wallet part goes to the wallet
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 1859,
+    });
     expect(tx.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: { walletBalanceCents: { increment: 500 } },

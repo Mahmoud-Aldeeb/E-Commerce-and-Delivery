@@ -13,8 +13,8 @@ import { CUSTOMER_CANCELLABLE_STATUSES } from './order-rules.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 afterEach(() => {
@@ -51,7 +51,10 @@ const paidCardOrder = (overrides: Record<string, unknown> = {}) =>
   makeOrder({
     paymentMethod: 'card',
     isPaid: true,
-    paymentIntentId: 'pi_1',
+    paymentIntentId: '777',
+    // What the card paid: the refund asks for exactly this
+    total: 23.59,
+    finalAmountPaid: 23.59,
     ...overrides,
   });
 
@@ -72,6 +75,9 @@ function setup() {
     $transaction: vi.fn(async (work: (client: unknown) => unknown) => work(tx)),
     order: {
       findUnique: vi.fn(),
+      // The refund is CLAIMED first: one request moves "not asked" or "failed" to "pending"
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      findUniqueOrThrow: vi.fn(),
       // Answers with the order as saved: its id plus the fields that were written
       update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
         id: 'o1',
@@ -80,8 +86,9 @@ function setup() {
     },
   };
 
+  // What Paymob answers to a refund: { outcome, refundId }
   const refundsCreate = vi.fn();
-  const stripe = { client: { refunds: { create: refundsCreate } } };
+  const paymob = { refund: refundsCreate };
 
   // The service writes to the log when something needs the admin's attention
   vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -91,7 +98,7 @@ function setup() {
 
   const service = new OrderCancellationService(
     prisma as never,
-    stripe as never,
+    paymob as never,
   );
   return { service, tx, prisma, refundsCreate, errorLog };
 }
@@ -292,23 +299,26 @@ describe('cancel', () => {
 });
 
 describe('the refund after a cancellation', () => {
-  it('refunds a paid card order once, with an idempotency key', async () => {
+  it('claims the refund, then refunds the card once', async () => {
     const { service, tx, prisma, refundsCreate } = setup();
     stored(tx, paidCardOrder());
-    refundsCreate.mockResolvedValue({ id: 're_1', status: 'succeeded' });
+    refundsCreate.mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
 
     const result = await service.cancel('o1', { by: 'customer', userId: 'u1' });
 
-    expect(refundsCreate).toHaveBeenCalledTimes(1);
-    expect(refundsCreate).toHaveBeenCalledWith(
-      {
-        payment_intent: 'pi_1',
-        reason: 'requested_by_customer',
-        metadata: { orderId: 'o1' },
+    // Only the request that moves the status to "pending" may ask Paymob
+    expect(prisma.order.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'o1',
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
       },
-      // The same key always gives the same refund: a retry can never refund twice
-      { idempotencyKey: 'refund-o1' },
-    );
+      data: { refundStatus: 'pending' },
+    });
+    expect(refundsCreate).toHaveBeenCalledTimes(1);
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2359,
+    });
     expect(prisma.order.update).toHaveBeenCalledWith({
       where: { id: 'o1' },
       data: { refundStatus: 'refunded', refundId: 're_1' },
@@ -320,45 +330,68 @@ describe('the refund after a cancellation', () => {
     });
   });
 
+  it('asks only for what the card paid when the wallet paid a part', async () => {
+    const { service, tx, refundsCreate } = setup();
+    stored(tx, paidCardOrder({ finalAmountPaid: 18.59 }));
+    refundsCreate.mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+
+    await service.cancel('o1', { by: 'admin' });
+
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 1859,
+    });
+  });
+
+  it('waits for the total when the order has no "final amount" (an old order)', async () => {
+    const { service, tx, refundsCreate } = setup();
+    stored(tx, paidCardOrder({ finalAmountPaid: null }));
+    refundsCreate.mockResolvedValue({ outcome: 'refunded', refundId: 're_1' });
+
+    await service.cancel('o1', { by: 'admin' });
+
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2359,
+    });
+  });
+
   it.each([
-    ['succeeded', 'refunded'],
-    ['pending', 'pending'],
-    ['requires_action', 'pending'],
-    ['failed', 'failed'],
-    ['canceled', 'failed'],
-    [null, 'pending'],
-  ])('records a Stripe status of %s as %s', async (stripeStatus, expected) => {
+    ['refunded', 're_1', { refundStatus: 'refunded', refundId: 're_1' }],
+    ['pending', null, { refundStatus: 'pending' }],
+    ['failed', null, { refundStatus: 'failed' }],
+  ] as const)('records an answer of "%s"', async (outcome, refundId, saved) => {
     const { service, tx, prisma, refundsCreate } = setup();
     stored(tx, paidCardOrder());
-    refundsCreate.mockResolvedValue({ id: 're_1', status: stripeStatus });
+    refundsCreate.mockResolvedValue({ outcome, refundId });
 
     const result = await service.cancel('o1', { by: 'admin' });
 
-    expect(result.outcome).toBe(expected);
+    // The cancellation stands whatever Paymob says: the order was cancelled before the refund
+    expect(result.outcome).toBe(outcome);
+    expect(tx.order.updateMany).toHaveBeenCalledTimes(1);
     expect(prisma.order.update).toHaveBeenCalledWith({
       where: { id: 'o1' },
-      data: { refundStatus: expected, refundId: 're_1' },
+      data: saved,
     });
   });
 
-  it('never throws when Stripe fails: the cancellation stands and the failure is recorded', async () => {
-    const { service, tx, prisma, refundsCreate, errorLog } = setup();
+  it('does not ask Paymob when another request already claimed the refund', async () => {
+    const { service, tx, prisma, refundsCreate } = setup();
     stored(tx, paidCardOrder());
-    refundsCreate.mockRejectedValue(new Error('Stripe is down'));
+    prisma.order.updateMany.mockResolvedValue({ count: 0 });
+    prisma.order.findUniqueOrThrow.mockResolvedValue(
+      paidCardOrder({ status: 'Cancelled', refundStatus: 'pending' }),
+    );
 
-    const result = await service.cancel('o1', { by: 'customer', userId: 'u1' });
+    const result = await service.cancel('o1', { by: 'admin' });
 
-    expect(result.outcome).toBe('failed');
-    expect(tx.order.updateMany).toHaveBeenCalledTimes(1); // the order was cancelled before the refund
-    // No refund id is written: a failed attempt must not erase the id of an earlier refund
-    expect(prisma.order.update).toHaveBeenCalledWith({
-      where: { id: 'o1' },
-      data: { refundStatus: 'failed' },
-    });
-    expect(errorLog).toHaveBeenCalled(); // the admin can find it in the log
+    expect(result.outcome).toBe('pending');
+    expect(refundsCreate).not.toHaveBeenCalled();
+    expect(prisma.order.update).not.toHaveBeenCalled();
   });
 
-  it('records a failure, and does not call Stripe, when a paid order has no payment id', async () => {
+  it('records a failure, and does not call Paymob, when a paid order has no payment id', async () => {
     const { service, tx, prisma, refundsCreate, errorLog } = setup();
     stored(tx, paidCardOrder({ paymentIntentId: null }));
 
@@ -379,18 +412,18 @@ describe('cancelOutOfStock', () => {
     const { service, tx, refundsCreate } = setup();
     tx.order.findUnique.mockResolvedValue(makeOrder({ paymentMethod: 'card' }));
     tx.order.findUniqueOrThrow.mockResolvedValue(
-      paidCardOrder({ status: 'Cancelled', paymentIntentId: 'pi_9' }),
+      paidCardOrder({ status: 'Cancelled', paymentIntentId: '999' }),
     );
-    refundsCreate.mockResolvedValue({ id: 're_9', status: 'succeeded' });
+    refundsCreate.mockResolvedValue({ outcome: 'refunded', refundId: 're_9' });
 
-    const result = await service.cancelOutOfStock('o1', 'pi_9');
+    const result = await service.cancelOutOfStock('o1', '999');
 
     // isPaid: false in the condition: a duplicate event finds nothing to do
     expect(tx.order.updateMany).toHaveBeenCalledWith({
       where: { id: 'o1', isPaid: false },
       data: {
         isPaid: true,
-        paymentIntentId: 'pi_9',
+        paymentIntentId: '999',
         status: 'Cancelled',
         deliveryOtp: '',
         statusHistory: [
@@ -403,14 +436,10 @@ describe('cancelOutOfStock', () => {
       },
     });
     expect(tx.product.updateMany).not.toHaveBeenCalled(); // the stock was never taken for this order
-    expect(refundsCreate).toHaveBeenCalledWith(
-      {
-        payment_intent: 'pi_9',
-        reason: 'requested_by_customer',
-        metadata: { orderId: 'o1' },
-      },
-      { idempotencyKey: 'refund-o1' },
-    );
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '999',
+      amountMinor: 2359,
+    });
     expect(result?.outcome).toBe('refunded');
   });
 
@@ -418,7 +447,7 @@ describe('cancelOutOfStock', () => {
     const { service, tx, refundsCreate } = setup();
     tx.order.findUnique.mockResolvedValue(null);
 
-    const result = await service.cancelOutOfStock('o1', 'pi_9');
+    const result = await service.cancelOutOfStock('o1', '999');
 
     expect(result).toBeUndefined();
     expect(tx.order.updateMany).not.toHaveBeenCalled();
@@ -430,7 +459,7 @@ describe('cancelOutOfStock', () => {
     tx.order.findUnique.mockResolvedValue(makeOrder({ paymentMethod: 'card' }));
     tx.order.updateMany.mockResolvedValue({ count: 0 }); // the first event already marked it paid
 
-    const result = await service.cancelOutOfStock('o1', 'pi_9');
+    const result = await service.cancelOutOfStock('o1', '999');
 
     expect(result).toBeUndefined();
     expect(tx.order.findUniqueOrThrow).not.toHaveBeenCalled();
@@ -439,20 +468,43 @@ describe('cancelOutOfStock', () => {
 });
 
 describe('retryRefund', () => {
-  it('refunds a cancelled order whose refund failed, with the SAME idempotency key', async () => {
+  it('claims the refund of a cancelled order whose refund failed, then refunds it once', async () => {
     const { service, prisma, refundsCreate } = setup();
     prisma.order.findUnique.mockResolvedValue(
       paidCardOrder({ status: 'Cancelled', refundStatus: 'failed' }),
     );
-    refundsCreate.mockResolvedValue({ id: 're_2', status: 'succeeded' });
+    refundsCreate.mockResolvedValue({ outcome: 'refunded', refundId: 're_2' });
 
     const result = await service.retryRefund('o1');
 
-    expect(refundsCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ payment_intent: 'pi_1' }),
-      { idempotencyKey: 'refund-o1' },
-    );
+    expect(prisma.order.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'o1',
+        OR: [{ refundStatus: null }, { refundStatus: 'failed' }],
+      },
+      data: { refundStatus: 'pending' },
+    });
+    expect(refundsCreate).toHaveBeenCalledWith({
+      transactionId: '777',
+      amountMinor: 2359,
+    });
     expect(result.outcome).toBe('refunded');
+  });
+
+  it('does not ask Paymob again for a refund that is pending: it may have gone through', async () => {
+    const { service, prisma, refundsCreate } = setup();
+    const pending = paidCardOrder({
+      status: 'Cancelled',
+      refundStatus: 'pending',
+    });
+    prisma.order.findUnique.mockResolvedValue(pending);
+    prisma.order.updateMany.mockResolvedValue({ count: 0 });
+    prisma.order.findUniqueOrThrow.mockResolvedValue(pending);
+
+    const result = await service.retryRefund('o1');
+
+    expect(result.outcome).toBe('pending');
+    expect(refundsCreate).not.toHaveBeenCalled();
   });
 
   it('does not refund an order that is already refunded', async () => {
