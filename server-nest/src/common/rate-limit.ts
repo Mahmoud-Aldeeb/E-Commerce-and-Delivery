@@ -102,7 +102,7 @@ export function applyRateLimits(app: NestExpressApplication) {
   app.use('/api/orders/:id/returns', onlyPost(strict('order-return', 10, 60)));
   app.use('/api/coupons/validate', strict('coupon-validate', 10, 60)); // stops guessing codes
 
-  // General limit for everything else. Stripe and Inngest are server-to-server calls,
+  // General limit for everything else. Paymob and Inngest are server-to-server calls,
   // so they are skipped (their own signatures protect them).
   // 100 requests a minute for one ip, unless RATE_LIMIT_GENERAL says otherwise. A load test needs a
   // higher number on the machine that runs it. Never set it on the real server: the default is the safe one

@@ -57,7 +57,7 @@ export class OrdersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Place an order. Card payments return a Stripe checkout URL, others return the order',
+      'Place an order. Card payments return the URL of the payment page (Paymob), others return the order',
   })
   @ApiOkResponse({ type: CreateOrderResponseDto })
   @ApiBadRequestResponse({
@@ -70,7 +70,7 @@ export class OrdersController {
   createOrder(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateOrderDto,
-    // Used to build Stripe's success and cancel URLs
+    // Used to build the address the customer comes back to after the payment
     @Headers('origin') origin?: string,
   ) {
     return this.ordersService.createOrder(user.id, dto, origin);

@@ -20,7 +20,7 @@ export const RETURN_TAB_FILTERS: Record<
   approved: { status: 'APPROVED' },
   completed: { status: 'COMPLETED' },
   declined: { status: { in: ['REJECTED', 'CANCELLED'] } },
-  // A completed return whose card refund failed, or whose Stripe answer was never recorded
+  // A completed return whose card refund failed, or whose Paymob answer was never recorded
   // (every other method records its refund status when the return completes)
   'refund-failed': {
     status: 'COMPLETED',

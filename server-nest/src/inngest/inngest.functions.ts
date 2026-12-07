@@ -200,7 +200,7 @@ export function createInngestFunctions({ prisma, mail, config }: InngestDeps) {
   );
 
   // Right after an order is placed (cash) or paid (card): tell the customer what was ordered.
-  // The "order/placed" event comes from OrdersService (cash) and from the Stripe webhook (card)
+  // The "order/placed" event comes from OrdersService (cash) and from the Paymob webhook (card)
   const sendOrderConfirmation = inngest.createFunction(
     {
       id: 'send-order-confirmation',

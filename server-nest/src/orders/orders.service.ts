@@ -278,7 +278,7 @@ export class OrdersService {
         });
 
         // Cash and wallet orders become real now: they take their stock, then their wallet money
-        // (the stock first: the same lock order everywhere). A card order takes both when Stripe
+        // (the stock first: the same lock order everywhere). A card order takes both when Paymob
         // confirms the payment, so a checkout that is abandoned never holds anything
         if (!isCard) {
           await takeStock(tx, orderItems);

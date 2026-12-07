@@ -6,7 +6,7 @@ export const CUSTOMER_CANCELLABLE_STATUSES = [
   'Assigned',
 ];
 
-// Stripe identifiers: useful for the store, pointless for the customer or the courier
+// Payment provider identifiers: useful for the store, pointless for the customer or the courier
 export const PRIVATE_ORDER_FIELDS = {
   paymentIntentId: true,
   refundId: true,

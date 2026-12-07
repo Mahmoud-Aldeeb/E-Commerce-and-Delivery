@@ -5,8 +5,8 @@ import { OrdersService } from './orders.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},

@@ -100,7 +100,7 @@ export class CreateOrderDto {
     example: 'card',
     enum: ['card', 'cash', 'wallet'],
     description:
-      '"card" starts a Stripe checkout and "cash" is paid to the courier. "wallet" is only for an order the wallet pays in full: the server sets it itself when `useWallet` covers the whole order',
+      '"card" starts an online payment (Paymob: a card or a mobile wallet) and "cash" is paid to the courier. "wallet" is only for an order the wallet pays in full: the server sets it itself when `useWallet` covers the whole order',
   })
   @IsString({ message: 'Payment method is required' })
   @IsNotEmpty({ message: 'Payment method is required' })

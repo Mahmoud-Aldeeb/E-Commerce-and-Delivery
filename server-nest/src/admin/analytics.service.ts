@@ -40,7 +40,7 @@ const REFUND_ROWS_LIMIT = 20;
 
 // The same number as the low stock email (inngest.functions.ts)
 const LOW_STOCK_THRESHOLD = 10;
-// A refund that is still "pending" after this long is worth a look in Stripe
+// A refund that is still "pending" after this long is worth a look in Paymob
 const STALE_PENDING_DAYS = 7;
 
 // Orders that count as sales: not cancelled, and a card order only once it is paid.
@@ -52,7 +52,7 @@ const SALES = {
 
 const cents = (dollars: number | null) => fromCents(toCents(dollars ?? 0));
 
-// An order the wallet paid in part: only the card part can be "waiting to be refunded" in Stripe
+// An order the wallet paid in part: only the card part can be "waiting to be refunded" in Paymob
 const cardPart = (total: number | null, wallet: number | null) =>
   fromCents(toCents(total ?? 0) - toCents(wallet ?? 0));
 

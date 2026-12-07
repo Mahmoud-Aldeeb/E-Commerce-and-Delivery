@@ -110,7 +110,7 @@ export class OrderCancellationService {
     return this.refund(cancelled);
   }
 
-  // Used by the Stripe webhook: the payment arrived, but the item sold out in the meantime
+  // Used by the Paymob webhook: the payment arrived, but the item sold out in the meantime
   // Nothing goes back to the wallet here: the transaction of the webhook was rolled back, so the
   // wallet was never debited for this order
   async cancelOutOfStock(

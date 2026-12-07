@@ -74,7 +74,8 @@ export class CreateOrderResponseDto {
   order?: OrderResponseDto;
 
   @ApiPropertyOptional({
-    description: 'Stripe Checkout URL, returned when paymentMethod is "card"',
+    description:
+      'Payment page URL (Paymob), returned when paymentMethod is "card"',
   })
   url?: string | null;
 }

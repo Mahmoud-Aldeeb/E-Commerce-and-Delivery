@@ -6,8 +6,8 @@ import { ReturnsService } from './returns.service.js';
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 
 // Saturday 12:00 in Cairo (November is winter time, UTC+2)
@@ -36,12 +36,10 @@ function setup() {
   const prisma = {
     returnRequest: {
       findMany: vi.fn().mockResolvedValue([]),
-      aggregate: vi
-        .fn()
-        .mockResolvedValue({
-          _sum: { refundAmount: null },
-          _count: { _all: 0 },
-        }),
+      aggregate: vi.fn().mockResolvedValue({
+        _sum: { refundAmount: null },
+        _count: { _all: 0 },
+      }),
     },
     order: { findMany: vi.fn().mockResolvedValue([]) },
   };
