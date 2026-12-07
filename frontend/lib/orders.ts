@@ -13,7 +13,7 @@ export const isActiveOrder = (order: Pick<Order, "status">): boolean =>
 export const orderNumber = (id: string): string =>
   `#${id.slice(-8).toUpperCase()}`;
 
-// A card order stays unpaid until Stripe confirms the payment (the API webhook marks it)
+// A card order stays unpaid until the payment is confirmed (the API webhook marks it)
 export const awaitingPayment = (
   order: Pick<Order, "paymentMethod" | "isPaid">,
 ): boolean => order.paymentMethod === "card" && !order.isPaid;

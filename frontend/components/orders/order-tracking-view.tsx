@@ -31,12 +31,12 @@ const PAYMENT_WAIT_MS = 60_000; // stop waiting after a minute
 export default function OrderTrackingView({ id }: { id: string }) {
   const t = useT();
   const format = useFormat();
-  // The localized router keeps the "/ar" prefix when the Stripe parameter is removed from the address
+  // The localized router keeps the "/ar" prefix when the payment parameter is removed from the address
   const router = useLocalizedRouter();
   const { removeOrderedItems } = useCart();
   const [waitedTooLong, setWaitedTooLong] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const handledStripeReturn = useRef(false);
+  const handledPaymentReturn = useRef(false);
   const {
     data: order,
     isPending,
@@ -55,15 +55,15 @@ export default function OrderTrackingView({ id }: { id: string }) {
     },
   });
 
-  // Coming back from Stripe (?clearCart=true): the products of THIS order leave the cart.
+  // Coming back from the payment page (?clearCart=true): the products of THIS order leave the cart.
   // The order has to be loaded first: its items say what to remove. The ref makes it happen
   // once, even while the page keeps refreshing the order
   const orderedItems = order?.items;
   useEffect(() => {
-    if (!orderedItems || handledStripeReturn.current) return;
+    if (!orderedItems || handledPaymentReturn.current) return;
     if (new URLSearchParams(window.location.search).get("clearCart") !== "true") return;
 
-    handledStripeReturn.current = true;
+    handledPaymentReturn.current = true;
     removeOrderedItems(
       orderedItems.map((item) => ({
         product: item.product,

@@ -172,7 +172,7 @@ function CompleteDialog({ item, onClose }: { item: AdminReturn; onClose: () => v
           <p className="font-medium text-ink">Where the {formatPrice(item.refundAmount)} goes</p>
           {wallet > 0 && <p>{formatPrice(wallet)} is added to the store wallet of the customer now.</p>}
           {rest > 0 && item.refundMethod === "ORIGINAL_PAYMENT" && (
-            <p>{formatPrice(rest)} is refunded to the card now (a partial refund through Stripe).</p>
+            <p>{formatPrice(rest)} is refunded to the card now (a partial refund through Paymob).</p>
           )}
           {rest > 0 && (item.refundMethod === "MOBILE_WALLET" || item.refundMethod === "INSTAPAY") && (
             <p>
@@ -310,8 +310,8 @@ export default function ReturnsView() {
               onClick={() => changeTab(item.key)}
               aria-pressed={tab === item.key}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${tab === item.key
-                  ? "bg-primary-700 text-white"
-                  : "bg-surface text-ink-soft ring-1 ring-line hover:bg-canvas"
+                ? "bg-primary-700 text-white"
+                : "bg-surface text-ink-soft ring-1 ring-line hover:bg-canvas"
                 }`}
             >
               {item.label}

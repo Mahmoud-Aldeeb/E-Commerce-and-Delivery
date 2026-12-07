@@ -284,7 +284,7 @@ export function useRetryRefund() {
     onSuccess: ({ refund }) => {
       if (refund === "failed")
         toast.error(
-          "The refund failed again. Check Stripe and the server log.",
+          "The refund failed again. Check Paymob and the server log.",
         );
       else
         toast.success(

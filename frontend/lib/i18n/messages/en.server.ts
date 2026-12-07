@@ -140,7 +140,7 @@ export const enServer = {
   },
   info: {
     updated: "Last updated: {date}",
-    demo: "<b>Demo store.</b> This store is a portfolio project. The policies below describe how it is designed to work: no real orders are fulfilled and card payments use the test mode of Stripe.",
+    demo: "<b>Demo store.</b> This store is a portfolio project. The policies below describe how it is designed to work: no real orders are fulfilled and card payments use the test mode of Paymob.",
   },
   faq: {
     metaTitle: "FAQ",
@@ -159,7 +159,7 @@ export const enServer = {
     q5: "How do I use a coupon code?",
     a5: "Enter the code in the order summary during checkout, and press Apply. The discount is taken off the items of your order, and delivery and tax are worked out after it. Each code has its own conditions, such as a minimum order or an end date.",
     q6: "Is my card information safe?",
-    a6: "You enter your card on the page of Stripe, our payment partner. We never see or store your card details.",
+    a6: "You enter your card on the page of Paymob, our payment partner. We never see or store your card details.",
     q7: "Can I choose which items of my cart to order?",
     a7: "Yes. Tick the items you want in your cart. The others stay in your cart for later.",
     q8: "How do I track my order?",
@@ -223,9 +223,9 @@ export const enServer = {
       "A coupon code takes money off the items of an order. Each code has its own conditions, such as a minimum order, dates or a limit of uses. Delivery and tax are worked out after the discount. When you cancel an order, the use of its coupon is given back.",
     sOrders: "Orders and payment",
     orders1:
-      "You can pay by card (through Stripe), in cash to the courier when the order arrives, or with your store wallet. The wallet can pay a whole order, or a part of it while you pay the rest by card or in cash. You choose whether to use it on every order.",
+      "You can pay online by card or mobile wallet (through Paymob), in cash to the courier when the order arrives, or with your store wallet. The wallet can pay a whole order, or a part of it while you pay the rest by card or in cash. You choose whether to use it on every order.",
     orders2:
-      "A cash order, or an order the wallet pays in full, is confirmed when you place it. A card order is confirmed when Stripe confirms your payment.",
+      "A cash order, or an order the wallet pays in full, is confirmed when you place it. A card order is confirmed when Paymob confirms your payment.",
     orders3: "We need your phone number so the courier can reach you.",
     orders4:
       "If an item sells out, or your wallet balance is no longer enough, before the payment of a card order is confirmed, we cancel the order automatically and refund what you paid.",
@@ -304,7 +304,7 @@ export const enServer = {
     sOthers: "Who else handles it",
     othersIntro:
       "These services work for us, and each one only sees what it needs:",
-    o1: "<b>Stripe</b> takes card payments. Your card details go straight to Stripe: we never see or store them.",
+    o1: "<b>Paymob</b> takes card payments. Your card details go straight to Paymob: we never see or store them.",
     o2: "<b>Neon</b> hosts our database and <b>Vercel</b> hosts the website.",
     o3: "<b>Brevo</b> sends our emails.",
     o4: "<b>Cloudinary</b> stores product images (no customer data).",

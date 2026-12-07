@@ -313,7 +313,7 @@ export function useRetryReturnRefund() {
         toast.success("Refund is pending");
       else
         toast.error(
-          "The refund failed again. Check Stripe and the server log.",
+          "The refund failed again. Check Paymob and the server log.",
         );
       queryClient.invalidateQueries({ queryKey: returnKeys.all });
     },

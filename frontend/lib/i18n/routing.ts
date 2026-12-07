@@ -40,7 +40,7 @@ export function routeFor(
   if (ARABIC_PREFIX.test(pathname)) return { action: "next" };
 
   // No prefix. The visitor's choice (the cookie) decides, then the default of the area
-  // (the couriers read Arabic). Stripe, e-mails and shared links all come back without a prefix
+  // (the couriers read Arabic). Payment providers, e-mails and shared links all come back without a prefix
   const wanted: Lang = isLang(cookie)
     ? cookie
     : arabicByDefault.some((area) => isUnder(pathname, area))

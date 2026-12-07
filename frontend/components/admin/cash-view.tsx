@@ -106,7 +106,7 @@ export default function CashView() {
           )}
 
           <p className="mt-3 text-xs text-ink-muted">
-            The biggest debt comes first. Orders paid by card are not here: that money goes to the store through Stripe.
+            The biggest debt comes first. Orders paid by card are not here: that money goes to the store through Paymob.
           </p>
         </>
       )}

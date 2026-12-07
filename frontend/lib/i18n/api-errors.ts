@@ -57,6 +57,10 @@ const AR: Record<string, string> = {
     "تغيّر رصيد محفظتك. تحقق منه وحاول مرة أخرى",
 
   // Returns
+  // Paymob could not start the payment of a card order (server-nest/src/paymob/paymob.service.ts)
+  "The payment could not be started. Please try again":
+    "تعذّر بدء الدفع. حاول مرة أخرى.",
+
   "Return not found": "المرتجع غير موجود",
   "A return can only be cancelled while it is waiting for the store":
     "لا يمكن إلغاء المرتجع إلا أثناء انتظار رد المتجر",

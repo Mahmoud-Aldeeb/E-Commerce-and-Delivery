@@ -1,6 +1,6 @@
 import { BanknoteIcon, CreditCardIcon, type LucideIcon } from "lucide-react";
 
-// "card" starts a Stripe checkout; any other value places the order directly (see the API)
+// "card" starts an online payment (Paymob: a card or a mobile wallet); any other value places the order directly (see the API)
 export type PaymentMethod = "card" | "cash";
 
 // `label` and `description` are keys of the dictionary: the page shows them in its language

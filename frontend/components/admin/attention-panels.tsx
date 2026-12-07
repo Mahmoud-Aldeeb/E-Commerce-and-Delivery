@@ -54,7 +54,7 @@ const REFUND_TEXT: Record<RefundItem["kind"], string> = {
 
 function RefundRow({ item }: { item: RefundItem }) {
   const retry = useRetryRefund();
-  // Pending: Stripe may already have refunded it, and a second try could be recorded as failed by mistake.
+  // Pending: Paymob may already have refunded it, and a second try could be recorded as failed by mistake.
   // No payment id: there is nothing to refund automatically
   const canRetry = item.kind !== "pending" && item.paymentIntentId !== null;
 
@@ -74,7 +74,7 @@ function RefundRow({ item }: { item: RefundItem }) {
         {REFUND_TEXT[item.kind]} Since {formatStoreDateTime(item.since)}.
       </p>
       {item.paymentIntentId === null ? (
-        <p className="mt-1 text-xs text-warning">There is no payment id: refund it by hand in Stripe.</p>
+        <p className="mt-1 text-xs text-warning">There is no payment id: refund it by hand in Paymob.</p>
       ) : (
         item.kind === "pending" && (
           <p className="mt-1 break-all font-mono text-xs text-ink-muted">{item.paymentIntentId}</p>

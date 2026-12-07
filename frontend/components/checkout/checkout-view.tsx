@@ -143,7 +143,7 @@ export default function CheckoutView() {
       return data;
     },
     onSuccess: (data, { orderItems }) => {
-      // Card: the ordered products leave the cart later, when Stripe sends the customer back to
+      // Card: the ordered products leave the cart later, when the payment page sends the customer back to
       // the order page. Until the browser leaves, the mutation stays "successful" and keeps the button disabled.
       if (data.url) {
         window.location.assign(data.url);
@@ -175,7 +175,7 @@ export default function CheckoutView() {
     },
   });
 
-  // Back from Stripe with the browser's back button, the page can come back from memory
+  // Back from the payment page with the browser's back button, the page can come back from memory
   // exactly as it was left (button disabled): start fresh in that case
   const { reset } = placeOrder;
   useEffect(() => {

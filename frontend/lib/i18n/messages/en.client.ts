@@ -628,9 +628,9 @@ export const enClient = {
     cardTooSmall:
       "The rest ({rest}) is too small for a card: a card payment must be {min} or more. Pay it in cash, or turn the wallet off.",
     nothingLeft: "Nothing is left to pay, so you do not need a payment method.",
-    methodCard: "Credit or debit card",
+    methodCard: "Card or mobile wallet",
     methodCardText:
-      "Pay securely online. You will be taken to our payment partner, Stripe.",
+      "Pay securely online with a card or a mobile wallet. You will be taken to our payment partner, Paymob.",
     methodCash: "Cash on delivery",
     methodCashText: "Pay the courier when your order arrives.",
     toReview: "Review order",
