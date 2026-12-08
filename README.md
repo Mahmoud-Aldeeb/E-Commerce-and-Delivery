@@ -1,6 +1,6 @@
 # Cartly: e-commerce store with delivery tracking
 
-A full-stack online store with its own delivery side. Customers shop, pay by card (Stripe), cash on delivery or from a store wallet, and follow the courier on a live map. Admins run the catalog, orders, coupons, returns and courier cash accounting. Couriers have their own portal. The site is in English and Arabic (RTL).
+A full-stack online store with its own delivery side. Customers shop, pay online with a card or a mobile wallet (Paymob), cash on delivery or from a store wallet, and follow the courier on a live map. Admins run the catalog, orders, coupons, returns and courier cash accounting. Couriers have their own portal. The site is in English and Arabic (RTL).
 
 This repository holds both parts:
 
@@ -15,7 +15,7 @@ This repository holds both parts:
 
 - Browse products with categories, search (including Arabic text), reviews and favorites. Products can have size and colour options, each with its own stock.
 - Cart with per-line selection, saved between visits. Checkout in three steps: address, payment, review.
-- Pay by card (Stripe Checkout), cash on delivery, or from the store wallet. The wallet can cover part of an order, and the rest goes to card or cash.
+- Pay online by card or mobile wallet (Paymob), cash on delivery, or from the store wallet. The wallet can cover part of an order, and the rest goes to card or cash.
 - Coupons (percent or fixed amount, with minimum order, caps, dates and usage limits).
 - Order page with a status timeline, delivery time estimate, a live map of the courier and a 6-digit code to give the courier at the door.
 - Cancel an order, reorder a past order (checked against current stock), and request a return of a delivered order.
@@ -35,8 +35,10 @@ This repository holds both parts:
 **Orders and stock**
 
 - Prices are always read from the database, never trusted from the client. Totals (subtotal, discount, delivery fee, tax) come from one pure function in the API. The frontend keeps a copy of the same formulas so the page shows what will be charged.
+- Prices are in Egyptian pounds (EGP). The delivery fee, the amount above which delivery is free and the tax rate (14% VAT) are settings that the admin edits (Admin > Settings): the API keeps them in the database and an order is priced with the numbers of the moment it is placed.
+- Refunds (a cancelled order, a completed return) go through Paymob, which has no idempotency key: a refund is first CLAIMED in the database (one atomic update), so a double click or a retried request can never refund twice. An answer that is not clear is recorded as "pending" and never retried automatically.
 - Stock is taken inside a database transaction. If one line is short, the whole order rolls back. Every code path locks rows in the same order (variants by id, then products by id), so two orders cannot deadlock each other.
-- Card orders stay hidden until the Stripe webhook confirms the payment. The webhook verifies Stripe's signature on the raw body. If an item sold out or the wallet balance changed before the payment arrived, the order is cancelled and refunded.
+- Card orders stay hidden until Paymob's notification confirms the payment. The notification is verified by its HMAC signature, and it is accepted only for a successful payment of exactly the amount the order waits for. If an item sold out or the wallet balance changed before the payment arrived, the order is cancelled and refunded.
 - Cancelling restores stock and refunds the card or wallet in one transaction.
 
 **Wallet**
@@ -128,6 +130,8 @@ You need Node 22 and a PostgreSQL database (the API is set up for Neon, any Post
 
 **API**
 
+- Card and mobile wallet payments need a public address: Paymob sends its notification to `API_PUBLIC_URL/api/paymob`, so a payment cannot be completed against an API that runs only on `localhost`. Test them on a deployed API with Paymob's test cards.
+
 ```bash
 cd server-nest
 npm install                   # also runs prisma generate
@@ -139,7 +143,7 @@ npm run start:dev
 
 - API: `http://localhost:5050/api`
 - Swagger: `http://localhost:5050/docs`
-- Stripe, Cloudinary, SMTP, Inngest, Upstash and Sentry keys are listed in `.env.example`. For background jobs locally, run the Inngest dev server as described there.
+- Paymob, Cloudinary, SMTP, Inngest, Upstash and Sentry keys are listed in `.env.example`. For background jobs locally, run the Inngest dev server as described there.
 
 **Frontend**
 

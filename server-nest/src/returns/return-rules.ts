@@ -298,7 +298,7 @@ export function calculateReturnRefund(input: {
   return Math.min(share, left);
 }
 
-// What Stripe says about a refund, in the words the app stores
+// What a payment provider says about a refund (old: no longer used), in the words the app stores
 export const refundStatusOf = (
   status: string | null | undefined,
 ): 'refunded' | 'pending' | 'failed' => {

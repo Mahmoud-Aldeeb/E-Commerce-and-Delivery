@@ -160,7 +160,7 @@ describe('createReturn', () => {
           },
         ],
       },
-      // The customer never sees the Stripe id of a refund
+      // The customer never sees the payment id of a refund
       omit: { refundId: true },
     });
     expect(result.returnRequest).toMatchObject({
@@ -767,7 +767,7 @@ describe('complete', () => {
     expect(refundsCreate).not.toHaveBeenCalled();
   });
 
-  it('a wallet return: credits the wallet in the same transaction, after the stock, and never calls Stripe', async () => {
+  it('a wallet return: credits the wallet in the same transaction, after the stock, and never calls Paymob', async () => {
     const { service, tx, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(
       approved({
@@ -835,7 +835,7 @@ describe('complete', () => {
     });
   });
 
-  it('a mobile wallet or InstaPay return waits for the store to pay it by hand, and never calls Stripe', async () => {
+  it('a mobile wallet or InstaPay return waits for the store to pay it by hand, and never calls Paymob', async () => {
     const { service, tx, prisma, refundsCreate } = setup();
     prisma.returnRequest.findUnique.mockResolvedValue(
       approved({
@@ -1203,7 +1203,7 @@ describe('the lists', () => {
     );
   });
 
-  it('lists my returns, newest first, without the Stripe id', async () => {
+  it('lists my returns, newest first, without the payment id', async () => {
     const { service, prisma } = setup();
 
     await service.getMyReturns('u1', { limit: 5, page: 2 } as never);

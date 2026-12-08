@@ -57,7 +57,7 @@ afterEach(() => {
 
 const DAY = 86_400_000;
 
-// Only the database is real. Stripe and the background jobs are fakes
+// Only the database is real. Paymob and the background jobs are fakes
 function makeServices() {
   const refundsCreate = vi
     .fn()
@@ -209,7 +209,7 @@ describe('returns refunded to the wallet on a real database', () => {
     expect(again).toBeInstanceOf(BadRequestException);
   });
 
-  it('a card order the wallet paid in part: the wallet part goes to the wallet, only the rest to Stripe', async () => {
+  it('a card order the wallet paid in part: the wallet part goes to the wallet, only the rest to the card', async () => {
     // The wallet paid $5.00 of the $12.78 and the card paid $7.78
     await seed({
       paymentMethod: 'card',

@@ -208,7 +208,7 @@ describe('createOrder with the store wallet', () => {
     });
   });
 
-  it('a card order: Stripe is asked for the rest only, and neither the wallet nor the stock is touched until the payment', async () => {
+  it('a card order: the payment is started for the rest only, and neither the wallet nor the stock is touched until the payment', async () => {
     const { service, tx, sessionsCreate, inngest } = setup(500);
 
     const result = await service.createOrder(

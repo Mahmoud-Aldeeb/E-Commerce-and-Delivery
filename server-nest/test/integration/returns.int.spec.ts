@@ -285,9 +285,10 @@ describe('completing a return on a real database', () => {
       refundId: 're_2',
     });
     // The same payment and the same amount both times
+    // One shirt of three: 3.60. The same payment and the same amount both times
     expect(refundsCreate.mock.calls.map((call) => call[0])).toEqual([
-      { transactionId: '777', amountMinor: 719 },
-      { transactionId: '777', amountMinor: 719 },
+      { transactionId: '777', amountMinor: 360 },
+      { transactionId: '777', amountMinor: 360 },
     ]);
   });
 

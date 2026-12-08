@@ -562,7 +562,7 @@ describe('refundStatusOf', () => {
     ['requires_action', 'pending'],
     [null, 'pending'],
     [undefined, 'pending'],
-  ])('turns the Stripe status %j into %j', (status, expected) => {
+  ])('turns the status of a refund %j into %j', (status, expected) => {
     expect(refundStatusOf(status)).toBe(expected);
   });
 });
