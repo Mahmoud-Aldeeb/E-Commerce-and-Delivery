@@ -137,7 +137,7 @@ describe('cancel: the store wallet', () => {
     expect(result.outcome).toBe('refunded');
   });
 
-  it('an order the wallet paid in full gives all of it back to the wallet, and Stripe is not asked', async () => {
+  it('an order the wallet paid in full gives all of it back to the wallet, and Paymob is not asked', async () => {
     const { service, tx, refundsCreate } = setup(
       orderRow({
         paymentMethod: 'wallet',

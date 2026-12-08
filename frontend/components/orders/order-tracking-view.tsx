@@ -56,12 +56,16 @@ export default function OrderTrackingView({ id }: { id: string }) {
   });
 
   // Coming back from the payment page (?clearCart=true): the products of THIS order leave the cart.
+  // The payment page sends the customer back whether the payment worked, failed or was cancelled,
+  // so the address proves nothing: the cart is emptied only when the ORDER is really paid (the page
+  // keeps asking while it waits for the confirmation). A payment that did not happen leaves the cart as it was.
   // The order has to be loaded first: its items say what to remove. The ref makes it happen
   // once, even while the page keeps refreshing the order
   const orderedItems = order?.items;
   useEffect(() => {
-    if (!orderedItems || handledPaymentReturn.current) return;
+    if (!order || !orderedItems || handledPaymentReturn.current) return;
     if (new URLSearchParams(window.location.search).get("clearCart") !== "true") return;
+    if (awaitingPayment(order)) return;
 
     handledPaymentReturn.current = true;
     removeOrderedItems(
@@ -72,7 +76,7 @@ export default function OrderTrackingView({ id }: { id: string }) {
       })),
     );
     router.replace(`/orders/${id}`); // remove the parameter: a refresh must not do it again
-  }, [id, orderedItems, removeOrderedItems, router]);
+  }, [id, order, orderedItems, removeOrderedItems, router]);
 
   // Give up polling for the payment after a minute
   useEffect(() => {

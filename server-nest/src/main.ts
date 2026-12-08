@@ -28,7 +28,7 @@ const firstMessage = (errors: ValidationError[]): string | undefined => {
 };
 
 async function bootstrap() {
-  // rawBody: true keeps the unparsed body on req.rawBody (needed by the Stripe webhook)
+  // rawBody: true keeps the unparsed body on req.rawBody (needed by the Paymob webhook)
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
   });

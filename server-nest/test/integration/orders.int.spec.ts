@@ -21,8 +21,8 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../../src/inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -43,34 +43,32 @@ beforeEach(async () => {
   await resetDatabase(db.prisma);
 });
 
-// Only the database is real. Stripe, the background jobs and the coupons are fakes
+// Only the database is real. Paymob, the background jobs and the coupons are fakes
 function makeService() {
-  const sessionsCreate = vi
-    .fn()
-    .mockResolvedValue({ url: 'https://stripe.test/pay' });
-  const stripe = {
-    client: {
-      checkout: { sessions: { create: sessionsCreate } },
-      refunds: {
-        create: vi.fn().mockResolvedValue({ id: 're_1', status: 'succeeded' }),
-      },
-    },
+  const sessionsCreate = vi.fn().mockResolvedValue({
+    url: 'https://pay.test/checkout',
+    paymobOrderId: '555',
+  });
+  const paymob = {
+    createCheckout: sessionsCreate,
+    refund: vi
+      .fn()
+      .mockResolvedValue({ outcome: 'refunded', refundId: 're_1' }),
   };
   const inngest = { send: vi.fn().mockResolvedValue(undefined) };
   const cancellation = new OrderCancellationService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
   );
   const service = new OrdersService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
     inngest as never,
     cancellation,
     { resolve: vi.fn() } as never,
   );
   return { service, sessionsCreate, inngest };
 }
-
 const order = (
   product: string,
   quantity: number,
@@ -180,7 +178,7 @@ describe('createOrder on a real database', () => {
     expect(inngest.send).toHaveBeenCalledTimes(1);
   });
 
-  it('saves a card order unpaid, sends the customer to Stripe, and leaves the stock alone until the payment', async () => {
+  it('saves a card order unpaid WITH the reference of its payment, sends the customer to the payment page, and leaves the stock alone until the payment', async () => {
     await makeUser(db.prisma, 'u1');
     await makeProduct(db.prisma, 'p1', { stock: 20 });
     const { service, sessionsCreate, inngest } = makeService();
@@ -191,15 +189,34 @@ describe('createOrder on a real database', () => {
       'https://shop.example',
     );
 
-    expect(result).toEqual({ url: 'https://stripe.test/pay' });
+    expect(result).toEqual({ url: 'https://pay.test/checkout' });
     expect(sessionsCreate).toHaveBeenCalledTimes(1);
     const saved = await db.prisma.order.findFirstOrThrow();
     expect(saved).toMatchObject({
       paymentMethod: 'card',
       isPaid: false,
       total: 23.59,
+      // The id the payment was asked with, and the number Paymob gave it
+      paymentRef: '555',
     });
+    expect(sessionsCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ reference: saved.id, amountMinor: 2359 }),
+    );
     expect(await stockOf('p1')).toBe(20);
     expect(inngest.send).not.toHaveBeenCalled();
+  });
+
+  it('saves no order when the payment cannot start', async () => {
+    await makeUser(db.prisma, 'u1');
+    await makeProduct(db.prisma, 'p1', { stock: 20 });
+    const { service, sessionsCreate } = makeService();
+    sessionsCreate.mockRejectedValue(new Error('Paymob is down'));
+
+    await expect(
+      service.createOrder('u1', order('p1', 2, 'card'), 'https://shop.example'),
+    ).rejects.toThrow('Paymob is down');
+
+    expect(await db.prisma.order.count()).toBe(0);
+    expect(await stockOf('p1')).toBe(20);
   });
 });

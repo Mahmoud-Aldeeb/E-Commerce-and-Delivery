@@ -9,7 +9,7 @@ import { OrderCancellationService } from './order-cancellation.service.js';
 import { CUSTOMER_CANCELLABLE_STATUSES } from './order-rules.js';
 
 // The service imports these two only so Nest can inject them. The tests hand it fakes instead,
-// so the real database client and the real Stripe SDK are never loaded
+// so the real database client and the real Paymob SDK are never loaded
 vi.mock('../prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
@@ -120,7 +120,7 @@ function stored(
 }
 
 describe('cancel', () => {
-  it('cancels a cash order, puts its items back and does not touch Stripe', async () => {
+  it('cancels a cash order, puts its items back and does not touch Paymob', async () => {
     const { service, tx, refundsCreate } = setup();
     stored(tx, makeOrder());
 

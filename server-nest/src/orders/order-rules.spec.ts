@@ -49,7 +49,7 @@ describe('omitPrivateOrderFields', () => {
     refundId: 're_456',
   };
 
-  it('removes the Stripe identifiers and keeps everything else', () => {
+  it('removes the Paymob identifiers and keeps everything else', () => {
     expect(omitPrivateOrderFields(order)).toEqual({ id: 'o1', total: 27 });
   });
 

@@ -36,8 +36,8 @@ import {
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
-vi.mock('../../src/stripe/stripe.service.js', () => ({
-  StripeService: class StripeService {},
+vi.mock('../../src/paymob/paymob.service.js', () => ({
+  PaymobService: class PaymobService {},
 }));
 vi.mock('../../src/inngest/inngest.service.js', () => ({
   InngestService: class InngestService {},
@@ -404,22 +404,17 @@ describe('the admin saving variants on a real database', () => {
   });
 });
 
-// Only the database is real. Stripe, the background jobs and the coupons are fakes
+// Only the database is real. Paymob, the background jobs and the coupons are fakes
 function makeOrdersService() {
-  const stripe = {
-    client: {
-      checkout: { sessions: { create: vi.fn() } },
-      refunds: { create: vi.fn() },
-    },
-  };
+  const paymob = { createCheckout: vi.fn(), refund: vi.fn() };
   const inngest = { send: vi.fn().mockResolvedValue(undefined) };
   const cancellation = new OrderCancellationService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
   );
   return new OrdersService(
     db.prisma as never,
-    stripe as never,
+    paymob as never,
     inngest as never,
     cancellation,
     { resolve: vi.fn() } as never,
@@ -508,7 +503,7 @@ describe('cancelling an order with variants on a real database', () => {
   const makeCancellation = () =>
     new OrderCancellationService(
       db.prisma as never,
-      { client: { refunds: { create: vi.fn() } } } as never,
+      { refund: vi.fn() } as never,
     );
 
   it('puts the variant back, and the total of its product with it', async () => {

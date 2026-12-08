@@ -23,7 +23,7 @@ import {
   type TestDatabase,
 } from './support.js';
 
-// The service imports these only so Nest can inject them: the tests hand it the real client and a fake Stripe
+// The service imports these only so Nest can inject them: the tests hand it the real client and a fake Paymob instead
 vi.mock('../../src/prisma/prisma.service.js', () => ({
   PrismaService: class PrismaService {},
 }));
@@ -204,7 +204,7 @@ describe('asking for a return on a real database', () => {
 });
 
 describe('completing a return on a real database', () => {
-  it('two admins complete the same return at the same moment: the shelves grow ONCE and Stripe is asked ONCE', async () => {
+  it('two admins complete the same return at the same moment: the shelves grow ONCE and Paymob is asked ONCE', async () => {
     await seed();
     const { service, refundsCreate } = makeService();
     const { returnRequest } = await ask(service, [

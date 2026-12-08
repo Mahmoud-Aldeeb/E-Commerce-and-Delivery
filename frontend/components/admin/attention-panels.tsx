@@ -49,7 +49,7 @@ function AllGood({ text }: { text: string }) {
 const REFUND_TEXT: Record<RefundItem["kind"], string> = {
   missing: "The order was cancelled, but no refund was recorded.",
   failed: "The refund failed.",
-  pending: "Still pending after more than a week. Check it in Stripe.",
+  pending: "Still pending after more than a week. Check it in Paymob.",
 };
 
 function RefundRow({ item }: { item: RefundItem }) {
